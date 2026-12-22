@@ -68,6 +68,7 @@ def load_duckdb(path: Path) -> None:
 
 
 FEED_FROM = "981201"  # postings from 1 December 1998 arrive through the daily change feed on Snowflake
+HISTORY_ROWS = 1_032_767  # postings dated before FEED_FROM; the 31 daily files hold the other 23,553
 
 
 def _split_transactions(work: Path) -> tuple[Path, list[Path]]:
@@ -117,7 +118,10 @@ def load_snowflake() -> None:
         )
         cur.execute(f"put file://{file.as_posix()} @bank_files/{table}/ auto_compress = false overwrite = false")
         selects = ", ".join(f"${i}" for i in range(1, len(columns) + 1))
-        # COPY skips files it has already loaded (load metadata), so rerunning is safe.
+        # Every run rebuilds RAW from the files: TRUNCATE empties the table and clears its load metadata, so the
+        # COPY below loads each file exactly once. RAW.TRANS therefore ends at 30 November 1998 and the change
+        # feed has December to deliver on every run.
+        cur.execute(f'truncate table "{table.upper()}"')
         cur.execute(f"""
             copy into "{table.upper()}"
             from (select {selects}, metadata$filename, current_timestamp() from @bank_files/{table}/)
@@ -126,6 +130,8 @@ def load_snowflake() -> None:
         """)
         rows = cur.execute(f'select count(*) from "{table.upper()}"').fetchone()[0]
         print(f"RAW.{table.upper():<9} {rows:>9,} rows")
+        want = HISTORY_ROWS if table == "trans" else expected_rows(table)
+        assert rows == want, f"RAW.{table.upper()} has {rows:,} rows, expected {want:,}"
     for path in daily_files:  # staged only; the change-feed tasks load them
         cur.execute(f"put file://{path.as_posix()} @bank_files/feed/ auto_compress = false overwrite = false")
     print(f"staged {len(daily_files)} daily files for December 1998 in @RAW.BANK_FILES/feed/")
