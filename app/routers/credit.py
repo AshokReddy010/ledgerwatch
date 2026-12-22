@@ -20,6 +20,8 @@ class Contribution(BaseModel):
     unit: str
     value: float
     imputed: bool
+    capped: bool = Field(description="The value given was outside the training range and was capped to it")
+    given: float
     typical: float
     log_odds: float
     points: float
@@ -97,7 +99,7 @@ class Application(BaseModel):
     cash_share_of_debits: float | None = Field(default=None, ge=0, le=1)
     payment_to_income: float | None = Field(default=None, ge=0, le=10)
     district_average_salary_czk: float | None = Field(default=None, ge=5000, le=20_000)
-    district_unemployment_1996: float | None = Field(default=None, ge=0, le=20)
+    district_unemployment_1996: float | None = Field(default=None, ge=0, le=1, description="A share: 0.05 is 5%")
     had_card: bool | None = None
 
     @model_validator(mode="after")

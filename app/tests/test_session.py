@@ -7,8 +7,9 @@ from .conftest import TEST_SECRET, sign_in
 
 def test_personas_are_public_and_everything_else_needs_a_session(client):
     assert len(client.get("/api/personas").json()) == 4
-    for path in ("/api/overview", "/api/alerts", "/api/accounts/1", "/api/credit/loans", "/api/session"):
+    for path in ("/api/overview", "/api/alerts", "/api/accounts/1", "/api/credit/loans", "/api/audit/cases"):
         assert client.get(path).status_code == 401, path
+    assert client.get("/api/session").json()["persona"] is None
 
 
 def test_sign_in_sets_a_strict_httponly_cookie(client):
@@ -62,3 +63,4 @@ def test_sign_out_clears_the_session(client):
     sign_in(client, "jnovak")
     assert client.delete("/api/session").status_code == 204
     assert client.get("/api/overview").status_code == 401
+    assert client.get("/api/session").json()["persona"] is None

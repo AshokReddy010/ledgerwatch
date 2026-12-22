@@ -5,11 +5,10 @@ from __future__ import annotations
 import datetime as dt
 
 from fastapi import APIRouter, HTTPException, Request, Response, status
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from .. import auth
 from ..governance import PERSONAS, Persona
-from .common import ScopeDep
 
 router = APIRouter(prefix="/api", tags=["session"])
 
@@ -42,7 +41,7 @@ class SignIn(BaseModel):
 
 
 class SessionOut(BaseModel):
-    persona: PersonaOut
+    persona: PersonaOut | None = Field(description="Null when no one is signed in")
     expires_at: dt.datetime | None = None
 
 
@@ -60,8 +59,13 @@ def sign_in(body: SignIn, request: Request, response: Response) -> SessionOut:
     return SessionOut(persona=PersonaOut.of(persona), expires_at=expires)
 
 
-@router.get("/session", response_model=SessionOut, summary="Who is signed in")
-def who(scope: ScopeDep) -> SessionOut:
+@router.get("/session", response_model=SessionOut, summary="Who is signed in, if anyone")
+def who(request: Request) -> SessionOut:
+    # Answers "no one" with 200: asking whether you are signed in is not an error.
+    try:
+        scope = auth.current_scope(request)
+    except HTTPException:
+        return SessionOut(persona=None)
     return SessionOut(persona=PersonaOut.of(scope.persona))
 
 

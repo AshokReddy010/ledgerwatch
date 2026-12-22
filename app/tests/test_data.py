@@ -54,6 +54,15 @@ def test_loan_explanations_reproduce_the_dbt_score(as_persona):
         assert d["score"]["points"] == loan["score_points"]
 
 
+def test_inputs_outside_the_training_range_are_capped(as_persona):
+    jana = as_persona("jnovak")
+    at_max = jana.post("/api/credit/score", json={"days_closed_negative": 18}).json()
+    beyond = jana.post("/api/credit/score", json={"days_closed_negative": 120}).json()
+    assert beyond["pd"] == at_max["pd"]
+    row = next(c for c in beyond["contributions"] if c["feature"] == "days_closed_negative")
+    assert row["capped"] and row["given"] == 120 and row["value"] == 18
+
+
 def test_scoring_an_application(as_persona):
     jana = as_persona("jnovak")
     typical = jana.post("/api/credit/score", json={}).json()

@@ -1,0 +1,3588 @@
+{
+ "openapi": "3.1.0",
+ "info": {
+  "title": "LedgerWatch Console API",
+  "description": "The API behind the LedgerWatch operations console: transaction-monitoring alerts and their cases, ledger reconciliation and the credit desk, over a Czech retail bank's 1993\u20131998 ledger. Every response is scoped to the signed-in role, with the same masking and regional access as the Snowflake policies. Source: github.com/AshokReddy010/ledgerwatch",
+  "version": "1.0.0"
+ },
+ "paths": {
+  "/api/personas": {
+   "get": {
+    "tags": [
+     "session"
+    ],
+    "summary": "Demo personas you can sign in as",
+    "operationId": "personas_api_personas_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/PersonaOut"
+         },
+         "type": "array",
+         "title": "Response Personas Api Personas Get"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/session": {
+   "get": {
+    "tags": [
+     "session"
+    ],
+    "summary": "Who is signed in, if anyone",
+    "operationId": "who_api_session_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SessionOut"
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "session"
+    ],
+    "summary": "Sign in",
+    "operationId": "sign_in_api_session_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SignIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SessionOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "session"
+    ],
+    "summary": "Sign out",
+    "operationId": "sign_out_api_session_delete",
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     }
+    }
+   }
+  },
+  "/api/overview": {
+   "get": {
+    "tags": [
+     "overview"
+    ],
+    "summary": "What needs attention",
+    "operationId": "overview_api_overview_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Overview"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/alerts": {
+   "get": {
+    "tags": [
+     "alerts"
+    ],
+    "summary": "The alert queue",
+    "operationId": "queue_api_alerts_get",
+    "parameters": [
+     {
+      "name": "status",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/CaseStatus"
+         }
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Status"
+      }
+     },
+     {
+      "name": "scenario",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "array",
+         "items": {
+          "type": "string"
+         }
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Scenario"
+      }
+     },
+     {
+      "name": "region",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Region"
+      }
+     },
+     {
+      "name": "account_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "integer"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Account Id"
+      }
+     },
+     {
+      "name": "mine",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "default": false,
+       "title": "Mine"
+      }
+     },
+     {
+      "name": "sort",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "enum": [
+        "newest",
+        "oldest",
+        "amount"
+       ],
+       "type": "string",
+       "default": "newest",
+       "title": "Sort"
+      }
+     },
+     {
+      "name": "page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 10000,
+       "minimum": 1,
+       "default": 1,
+       "title": "Page"
+      }
+     },
+     {
+      "name": "page_size",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 200,
+       "minimum": 1,
+       "default": 50,
+       "title": "Page Size"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Page_AlertRow_"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/alerts/{alert_id}": {
+   "get": {
+    "tags": [
+     "alerts"
+    ],
+    "summary": "One alert, the account's activity around it, the case",
+    "operationId": "detail_api_alerts__alert_id__get",
+    "parameters": [
+     {
+      "name": "alert_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Alert Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AlertDetail"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/alerts/{alert_id}/actions": {
+   "post": {
+    "tags": [
+     "alerts"
+    ],
+    "summary": "Claim, release, close, escalate or decide a case",
+    "operationId": "act_api_alerts__alert_id__actions_post",
+    "parameters": [
+     {
+      "name": "alert_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Alert Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ActionIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CaseOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/accounts/{account_id}": {
+   "get": {
+    "tags": [
+     "accounts"
+    ],
+    "summary": "Everything about one account",
+    "operationId": "account_api_accounts__account_id__get",
+    "parameters": [
+     {
+      "name": "account_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Account Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AccountDetail"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/accounts/{account_id}/transactions": {
+   "get": {
+    "tags": [
+     "accounts"
+    ],
+    "summary": "Postings, newest first",
+    "operationId": "transactions_api_accounts__account_id__transactions_get",
+    "parameters": [
+     {
+      "name": "account_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Account Id"
+      }
+     },
+     {
+      "name": "from",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "date"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "From"
+      }
+     },
+     {
+      "name": "to",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "date"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "To"
+      }
+     },
+     {
+      "name": "channel",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Channel"
+      }
+     },
+     {
+      "name": "page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 10000,
+       "minimum": 1,
+       "default": 1,
+       "title": "Page"
+      }
+     },
+     {
+      "name": "page_size",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 200,
+       "minimum": 1,
+       "default": 50,
+       "title": "Page Size"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Page_Posting_"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/accounts/{account_id}/ledger": {
+   "get": {
+    "tags": [
+     "accounts"
+    ],
+    "summary": "Day-by-day reconciliation",
+    "operationId": "ledger_api_accounts__account_id__ledger_get",
+    "parameters": [
+     {
+      "name": "account_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Account Id"
+      }
+     },
+     {
+      "name": "only_drift",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "default": false,
+       "title": "Only Drift"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/LedgerDay"
+         },
+         "title": "Response Ledger Api Accounts  Account Id  Ledger Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/reconciliation/summary": {
+   "get": {
+    "tags": [
+     "reconciliation"
+    ],
+    "summary": "Reconciliation across the accounts you can see",
+    "operationId": "summary_api_reconciliation_summary_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Summary"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/reconciliation/accounts": {
+   "get": {
+    "tags": [
+     "reconciliation"
+    ],
+    "summary": "Accounts by ledger status, worst drift first",
+    "operationId": "accounts_api_reconciliation_accounts_get",
+    "parameters": [
+     {
+      "name": "status",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "enum": [
+        "needs investigation",
+        "rounding only",
+        "reconciled",
+        "all"
+       ],
+       "type": "string",
+       "default": "needs investigation",
+       "title": "Status"
+      }
+     },
+     {
+      "name": "page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 10000,
+       "minimum": 1,
+       "default": 1,
+       "title": "Page"
+      }
+     },
+     {
+      "name": "page_size",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 200,
+       "minimum": 1,
+       "default": 50,
+       "title": "Page Size"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Page_AccountRow_"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/reconciliation/standing-orders": {
+   "get": {
+    "tags": [
+     "reconciliation"
+    ],
+    "summary": "Standing orders that did not run as ordered",
+    "operationId": "standing_orders_api_reconciliation_standing_orders_get",
+    "parameters": [
+     {
+      "name": "status",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "enum": [
+          "missed months",
+          "stopped while on file",
+          "never executed",
+          "executing as ordered"
+         ],
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Status"
+      }
+     },
+     {
+      "name": "page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 10000,
+       "minimum": 1,
+       "default": 1,
+       "title": "Page"
+      }
+     },
+     {
+      "name": "page_size",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 200,
+       "minimum": 1,
+       "default": 50,
+       "title": "Page Size"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Page_OrderRow_"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/credit/model": {
+   "get": {
+    "tags": [
+     "credit"
+    ],
+    "summary": "The model: inputs, ranges and scaling",
+    "operationId": "model_card_api_credit_model_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ModelCard"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/credit/loans": {
+   "get": {
+    "tags": [
+     "credit"
+    ],
+    "summary": "The loan book",
+    "operationId": "loans_api_credit_loans_get",
+    "parameters": [
+     {
+      "name": "band",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "enum": [
+          "A",
+          "B",
+          "C",
+          "D"
+         ],
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Band"
+      }
+     },
+     {
+      "name": "outcome",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "enum": [
+          "defaulted",
+          "performing"
+         ],
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Outcome"
+      }
+     },
+     {
+      "name": "sort",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "enum": [
+        "riskiest",
+        "safest",
+        "newest",
+        "largest"
+       ],
+       "type": "string",
+       "default": "riskiest",
+       "title": "Sort"
+      }
+     },
+     {
+      "name": "page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 10000,
+       "minimum": 1,
+       "default": 1,
+       "title": "Page"
+      }
+     },
+     {
+      "name": "page_size",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 200,
+       "minimum": 1,
+       "default": 50,
+       "title": "Page Size"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Page_LoanRow_"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/credit/loans/{loan_id}": {
+   "get": {
+    "tags": [
+     "credit"
+    ],
+    "summary": "One loan and why it scored as it did",
+    "operationId": "loan_api_credit_loans__loan_id__get",
+    "parameters": [
+     {
+      "name": "loan_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Loan Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/LoanDetail"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/credit/score": {
+   "post": {
+    "tags": [
+     "credit"
+    ],
+    "summary": "Score a new application",
+    "operationId": "score_api_credit_score_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Application"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Score"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/audit/cases": {
+   "get": {
+    "tags": [
+     "audit"
+    ],
+    "summary": "Every case decision, newest first",
+    "operationId": "case_events_api_audit_cases_get",
+    "parameters": [
+     {
+      "name": "page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 10000,
+       "minimum": 1,
+       "default": 1,
+       "title": "Page"
+      }
+     },
+     {
+      "name": "page_size",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 200,
+       "minimum": 1,
+       "default": 50,
+       "title": "Page Size"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Page_CaseEventRow_"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/audit/access": {
+   "get": {
+    "tags": [
+     "audit"
+    ],
+    "summary": "Views of unmasked personal data, newest first",
+    "operationId": "access_events_api_audit_access_get",
+    "parameters": [
+     {
+      "name": "page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 10000,
+       "minimum": 1,
+       "default": 1,
+       "title": "Page"
+      }
+     },
+     {
+      "name": "page_size",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 200,
+       "minimum": 1,
+       "default": 50,
+       "title": "Page Size"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Page_AccessRow_"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/health": {
+   "get": {
+    "tags": [
+     "service"
+    ],
+    "summary": "Liveness",
+    "operationId": "health_api_health_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Health"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/ready": {
+   "get": {
+    "tags": [
+     "service"
+    ],
+    "summary": "Readiness: both databases answer",
+    "operationId": "ready_api_ready_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Ready"
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "components": {
+  "schemas": {
+   "AccessRow": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "At"
+     },
+     "actor_name": {
+      "type": "string",
+      "title": "Actor Name"
+     },
+     "resource": {
+      "type": "string",
+      "title": "Resource"
+     },
+     "detail": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Detail"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "at",
+     "actor_name",
+     "resource",
+     "detail"
+    ],
+    "title": "AccessRow"
+   },
+   "AccountDetail": {
+    "properties": {
+     "account_id": {
+      "type": "integer",
+      "title": "Account Id"
+     },
+     "region": {
+      "type": "string",
+      "title": "Region"
+     },
+     "district_name": {
+      "type": "string",
+      "title": "District Name"
+     },
+     "opened_on": {
+      "type": "string",
+      "format": "date",
+      "title": "Opened On"
+     },
+     "statement_frequency": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Statement Frequency"
+     },
+     "has_disponent": {
+      "type": "boolean",
+      "title": "Has Disponent"
+     },
+     "cards": {
+      "type": "integer",
+      "title": "Cards"
+     },
+     "best_card": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Best Card"
+     },
+     "holder": {
+      "$ref": "#/components/schemas/Holder"
+     },
+     "ledger": {
+      "$ref": "#/components/schemas/LedgerStatus"
+     },
+     "months": {
+      "items": {
+       "$ref": "#/components/schemas/MonthTurnover"
+      },
+      "type": "array",
+      "title": "Months"
+     },
+     "standing_orders": {
+      "items": {
+       "$ref": "#/components/schemas/StandingOrder"
+      },
+      "type": "array",
+      "title": "Standing Orders"
+     },
+     "loan": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Loan"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "alerts": {
+      "items": {
+       "$ref": "#/components/schemas/AlertRow"
+      },
+      "type": "array",
+      "title": "Alerts"
+     }
+    },
+    "type": "object",
+    "required": [
+     "account_id",
+     "region",
+     "district_name",
+     "opened_on",
+     "statement_frequency",
+     "has_disponent",
+     "cards",
+     "best_card",
+     "holder",
+     "ledger",
+     "months",
+     "standing_orders",
+     "loan",
+     "alerts"
+    ],
+    "title": "AccountDetail"
+   },
+   "AccountRow": {
+    "properties": {
+     "account_id": {
+      "type": "integer",
+      "title": "Account Id"
+     },
+     "region": {
+      "type": "string",
+      "title": "Region"
+     },
+     "district_name": {
+      "type": "string",
+      "title": "District Name"
+     },
+     "status": {
+      "type": "string",
+      "title": "Status"
+     },
+     "final_balance_czk": {
+      "type": "number",
+      "title": "Final Balance Czk"
+     },
+     "final_drift_czk": {
+      "type": "number",
+      "title": "Final Drift Czk"
+     },
+     "max_abs_drift_czk": {
+      "type": "number",
+      "title": "Max Abs Drift Czk"
+     },
+     "break_days": {
+      "type": "integer",
+      "title": "Break Days"
+     },
+     "drift_events": {
+      "type": "integer",
+      "title": "Drift Events"
+     },
+     "drift_events_on_interest_days": {
+      "type": "integer",
+      "title": "Drift Events On Interest Days"
+     },
+     "first_drift_on": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "First Drift On"
+     }
+    },
+    "type": "object",
+    "required": [
+     "account_id",
+     "region",
+     "district_name",
+     "status",
+     "final_balance_czk",
+     "final_drift_czk",
+     "max_abs_drift_czk",
+     "break_days",
+     "drift_events",
+     "drift_events_on_interest_days",
+     "first_drift_on"
+    ],
+    "title": "AccountRow"
+   },
+   "Action": {
+    "type": "string",
+    "enum": [
+     "claim",
+     "release",
+     "close",
+     "escalate",
+     "report",
+     "decline",
+     "reopen"
+    ],
+    "title": "Action"
+   },
+   "ActionIn": {
+    "properties": {
+     "action": {
+      "$ref": "#/components/schemas/Action"
+     },
+     "version": {
+      "type": "integer",
+      "minimum": 0.0,
+      "title": "Version",
+      "description": "The case version you are acting on, from the alert detail"
+     },
+     "note": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 2000
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Note"
+     }
+    },
+    "type": "object",
+    "required": [
+     "action",
+     "version"
+    ],
+    "title": "ActionIn"
+   },
+   "AlertDetail": {
+    "properties": {
+     "alert_id": {
+      "type": "string",
+      "title": "Alert Id"
+     },
+     "scenario": {
+      "type": "string",
+      "title": "Scenario"
+     },
+     "account_id": {
+      "type": "integer",
+      "title": "Account Id"
+     },
+     "region": {
+      "type": "string",
+      "title": "Region"
+     },
+     "alert_on": {
+      "type": "string",
+      "format": "date",
+      "title": "Alert On"
+     },
+     "amount_czk": {
+      "type": "number",
+      "title": "Amount Czk"
+     },
+     "reason": {
+      "type": "string",
+      "title": "Reason"
+     },
+     "alerts_on_account": {
+      "type": "integer",
+      "title": "Alerts On Account"
+     },
+     "status": {
+      "type": "string",
+      "title": "Status"
+     },
+     "owner_name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Owner Name"
+     },
+     "scenario_note": {
+      "type": "string",
+      "title": "Scenario Note"
+     },
+     "case": {
+      "$ref": "#/components/schemas/CaseOut"
+     },
+     "events": {
+      "items": {
+       "$ref": "#/components/schemas/EventOut"
+      },
+      "type": "array",
+      "title": "Events"
+     },
+     "window_from": {
+      "type": "string",
+      "format": "date",
+      "title": "Window From"
+     },
+     "window_to": {
+      "type": "string",
+      "format": "date",
+      "title": "Window To"
+     },
+     "postings": {
+      "items": {
+       "$ref": "#/components/schemas/Posting"
+      },
+      "type": "array",
+      "title": "Postings"
+     },
+     "months": {
+      "items": {
+       "$ref": "#/components/schemas/MonthTurnover"
+      },
+      "type": "array",
+      "title": "Months"
+     },
+     "other_alerts": {
+      "items": {
+       "$ref": "#/components/schemas/AlertRow"
+      },
+      "type": "array",
+      "title": "Other Alerts"
+     }
+    },
+    "type": "object",
+    "required": [
+     "alert_id",
+     "scenario",
+     "account_id",
+     "region",
+     "alert_on",
+     "amount_czk",
+     "reason",
+     "alerts_on_account",
+     "status",
+     "owner_name",
+     "scenario_note",
+     "case",
+     "events",
+     "window_from",
+     "window_to",
+     "postings",
+     "months",
+     "other_alerts"
+    ],
+    "title": "AlertDetail"
+   },
+   "AlertRow": {
+    "properties": {
+     "alert_id": {
+      "type": "string",
+      "title": "Alert Id"
+     },
+     "scenario": {
+      "type": "string",
+      "title": "Scenario"
+     },
+     "account_id": {
+      "type": "integer",
+      "title": "Account Id"
+     },
+     "region": {
+      "type": "string",
+      "title": "Region"
+     },
+     "alert_on": {
+      "type": "string",
+      "format": "date",
+      "title": "Alert On"
+     },
+     "amount_czk": {
+      "type": "number",
+      "title": "Amount Czk"
+     },
+     "reason": {
+      "type": "string",
+      "title": "Reason"
+     },
+     "alerts_on_account": {
+      "type": "integer",
+      "title": "Alerts On Account"
+     },
+     "status": {
+      "type": "string",
+      "title": "Status"
+     },
+     "owner_name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Owner Name"
+     }
+    },
+    "type": "object",
+    "required": [
+     "alert_id",
+     "scenario",
+     "account_id",
+     "region",
+     "alert_on",
+     "amount_czk",
+     "reason",
+     "alerts_on_account",
+     "status",
+     "owner_name"
+    ],
+    "title": "AlertRow"
+   },
+   "Application": {
+    "properties": {
+     "amount_czk": {
+      "anyOf": [
+       {
+        "type": "number",
+        "maximum": 1000000.0,
+        "exclusiveMinimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Amount Czk"
+     },
+     "duration_months": {
+      "anyOf": [
+       {
+        "type": "number",
+        "maximum": 72.0,
+        "minimum": 6.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Duration Months"
+     },
+     "monthly_payment_czk": {
+      "anyOf": [
+       {
+        "type": "number",
+        "maximum": 50000.0,
+        "exclusiveMinimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Monthly Payment Czk"
+     },
+     "account_age_days": {
+      "anyOf": [
+       {
+        "type": "number",
+        "maximum": 3000.0,
+        "minimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Account Age Days"
+     },
+     "months_of_history": {
+      "anyOf": [
+       {
+        "type": "number",
+        "maximum": 6.0,
+        "minimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Months Of History"
+     },
+     "avg_monthly_credits_czk": {
+      "anyOf": [
+       {
+        "type": "number",
+        "maximum": 500000.0,
+        "minimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Avg Monthly Credits Czk"
+     },
+     "avg_monthly_debits_czk": {
+      "anyOf": [
+       {
+        "type": "number",
+        "maximum": 500000.0,
+        "minimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Avg Monthly Debits Czk"
+     },
+     "avg_closing_balance_czk": {
+      "anyOf": [
+       {
+        "type": "number",
+        "maximum": 500000.0,
+        "minimum": -100000.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Avg Closing Balance Czk"
+     },
+     "lowest_balance_czk": {
+      "anyOf": [
+       {
+        "type": "number",
+        "maximum": 500000.0,
+        "minimum": -100000.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Lowest Balance Czk"
+     },
+     "days_closed_negative": {
+      "anyOf": [
+       {
+        "type": "number",
+        "maximum": 185.0,
+        "minimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Days Closed Negative"
+     },
+     "penalty_interest_postings": {
+      "anyOf": [
+       {
+        "type": "number",
+        "maximum": 12.0,
+        "minimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Penalty Interest Postings"
+     },
+     "cash_share_of_debits": {
+      "anyOf": [
+       {
+        "type": "number",
+        "maximum": 1.0,
+        "minimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Cash Share Of Debits"
+     },
+     "payment_to_income": {
+      "anyOf": [
+       {
+        "type": "number",
+        "maximum": 10.0,
+        "minimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Payment To Income"
+     },
+     "district_average_salary_czk": {
+      "anyOf": [
+       {
+        "type": "number",
+        "maximum": 20000.0,
+        "minimum": 5000.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "District Average Salary Czk"
+     },
+     "district_unemployment_1996": {
+      "anyOf": [
+       {
+        "type": "number",
+        "maximum": 1.0,
+        "minimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "District Unemployment 1996",
+      "description": "A share: 0.05 is 5%"
+     },
+     "had_card": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Had Card"
+     }
+    },
+    "type": "object",
+    "title": "Application",
+    "description": "A loan application. Leave a field out to use the typical (median) applicant's value."
+   },
+   "Build": {
+    "properties": {
+     "built_at": {
+      "type": "string",
+      "title": "Built At"
+     },
+     "revision": {
+      "type": "string",
+      "title": "Revision"
+     },
+     "tests_passed": {
+      "type": "integer",
+      "title": "Tests Passed"
+     },
+     "tests_warned": {
+      "type": "integer",
+      "title": "Tests Warned"
+     },
+     "tests_failed": {
+      "type": "integer",
+      "title": "Tests Failed"
+     },
+     "data_from": {
+      "type": "string",
+      "title": "Data From"
+     },
+     "data_to": {
+      "type": "string",
+      "title": "Data To"
+     }
+    },
+    "type": "object",
+    "required": [
+     "built_at",
+     "revision",
+     "tests_passed",
+     "tests_warned",
+     "tests_failed",
+     "data_from",
+     "data_to"
+    ],
+    "title": "Build"
+   },
+   "CaseEventRow": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "At"
+     },
+     "alert_id": {
+      "type": "string",
+      "title": "Alert Id"
+     },
+     "actor_name": {
+      "type": "string",
+      "title": "Actor Name"
+     },
+     "action": {
+      "type": "string",
+      "title": "Action"
+     },
+     "from_status": {
+      "type": "string",
+      "title": "From Status"
+     },
+     "to_status": {
+      "type": "string",
+      "title": "To Status"
+     },
+     "note": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Note"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "at",
+     "alert_id",
+     "actor_name",
+     "action",
+     "from_status",
+     "to_status",
+     "note"
+    ],
+    "title": "CaseEventRow"
+   },
+   "CaseOut": {
+    "properties": {
+     "status": {
+      "type": "string",
+      "title": "Status"
+     },
+     "owner": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Owner"
+     },
+     "owner_name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Owner Name"
+     },
+     "escalated_by": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Escalated By"
+     },
+     "note": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Note"
+     },
+     "version": {
+      "type": "integer",
+      "title": "Version"
+     },
+     "updated_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Updated At"
+     },
+     "allowed_actions": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Allowed Actions"
+     }
+    },
+    "type": "object",
+    "required": [
+     "status",
+     "owner",
+     "owner_name",
+     "escalated_by",
+     "note",
+     "version",
+     "updated_at",
+     "allowed_actions"
+    ],
+    "title": "CaseOut"
+   },
+   "CaseStatus": {
+    "type": "string",
+    "enum": [
+     "open",
+     "in_review",
+     "escalated",
+     "closed",
+     "reported"
+    ],
+    "title": "CaseStatus"
+   },
+   "Contribution": {
+    "properties": {
+     "feature": {
+      "type": "string",
+      "title": "Feature"
+     },
+     "label": {
+      "type": "string",
+      "title": "Label"
+     },
+     "unit": {
+      "type": "string",
+      "title": "Unit"
+     },
+     "value": {
+      "type": "number",
+      "title": "Value"
+     },
+     "imputed": {
+      "type": "boolean",
+      "title": "Imputed"
+     },
+     "capped": {
+      "type": "boolean",
+      "title": "Capped",
+      "description": "The value given was outside the training range and was capped to it"
+     },
+     "given": {
+      "type": "number",
+      "title": "Given"
+     },
+     "typical": {
+      "type": "number",
+      "title": "Typical"
+     },
+     "log_odds": {
+      "type": "number",
+      "title": "Log Odds"
+     },
+     "points": {
+      "type": "number",
+      "title": "Points"
+     }
+    },
+    "type": "object",
+    "required": [
+     "feature",
+     "label",
+     "unit",
+     "value",
+     "imputed",
+     "capped",
+     "given",
+     "typical",
+     "log_odds",
+     "points"
+    ],
+    "title": "Contribution"
+   },
+   "Count": {
+    "properties": {
+     "key": {
+      "type": "string",
+      "title": "Key"
+     },
+     "count": {
+      "type": "integer",
+      "title": "Count"
+     },
+     "value": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Value",
+      "description": "A second measure; each endpoint says which"
+     }
+    },
+    "type": "object",
+    "required": [
+     "key",
+     "count"
+    ],
+    "title": "Count"
+   },
+   "EventOut": {
+    "properties": {
+     "at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "At"
+     },
+     "actor": {
+      "type": "string",
+      "title": "Actor"
+     },
+     "actor_name": {
+      "type": "string",
+      "title": "Actor Name"
+     },
+     "action": {
+      "type": "string",
+      "title": "Action"
+     },
+     "from_status": {
+      "type": "string",
+      "title": "From Status"
+     },
+     "to_status": {
+      "type": "string",
+      "title": "To Status"
+     },
+     "note": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Note"
+     }
+    },
+    "type": "object",
+    "required": [
+     "at",
+     "actor",
+     "actor_name",
+     "action",
+     "from_status",
+     "to_status",
+     "note"
+    ],
+    "title": "EventOut"
+   },
+   "FeatureSpec": {
+    "properties": {
+     "feature": {
+      "type": "string",
+      "title": "Feature"
+     },
+     "label": {
+      "type": "string",
+      "title": "Label"
+     },
+     "unit": {
+      "type": "string",
+      "title": "Unit"
+     },
+     "median": {
+      "type": "number",
+      "title": "Median"
+     },
+     "low": {
+      "type": "number",
+      "title": "Low"
+     },
+     "high": {
+      "type": "number",
+      "title": "High"
+     },
+     "coefficient": {
+      "type": "number",
+      "title": "Coefficient"
+     }
+    },
+    "type": "object",
+    "required": [
+     "feature",
+     "label",
+     "unit",
+     "median",
+     "low",
+     "high",
+     "coefficient"
+    ],
+    "title": "FeatureSpec"
+   },
+   "HTTPValidationError": {
+    "properties": {
+     "detail": {
+      "items": {
+       "$ref": "#/components/schemas/ValidationError"
+      },
+      "type": "array",
+      "title": "Detail"
+     }
+    },
+    "type": "object",
+    "title": "HTTPValidationError"
+   },
+   "Health": {
+    "properties": {
+     "status": {
+      "type": "string",
+      "title": "Status"
+     },
+     "version": {
+      "type": "string",
+      "title": "Version"
+     }
+    },
+    "type": "object",
+    "required": [
+     "status",
+     "version"
+    ],
+    "title": "Health"
+   },
+   "Holder": {
+    "properties": {
+     "client_id": {
+      "type": "integer",
+      "title": "Client Id"
+     },
+     "birth_date": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Birth Date"
+     },
+     "birth_date_masked": {
+      "type": "boolean",
+      "title": "Birth Date Masked"
+     },
+     "gender": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Gender"
+     },
+     "age_at_end_of_data": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Age At End Of Data"
+     }
+    },
+    "type": "object",
+    "required": [
+     "client_id",
+     "birth_date",
+     "birth_date_masked",
+     "gender",
+     "age_at_end_of_data"
+    ],
+    "title": "Holder"
+   },
+   "LedgerDay": {
+    "properties": {
+     "posted_on": {
+      "type": "string",
+      "format": "date",
+      "title": "Posted On"
+     },
+     "postings": {
+      "type": "integer",
+      "title": "Postings"
+     },
+     "net_posted_czk": {
+      "type": "number",
+      "title": "Net Posted Czk"
+     },
+     "expected_closing_czk": {
+      "type": "number",
+      "title": "Expected Closing Czk"
+     },
+     "recorded_closing_czk": {
+      "type": "number",
+      "title": "Recorded Closing Czk"
+     },
+     "drift_czk": {
+      "type": "number",
+      "title": "Drift Czk"
+     },
+     "drift_change_czk": {
+      "type": "number",
+      "title": "Drift Change Czk"
+     },
+     "is_interest_day": {
+      "type": "boolean",
+      "title": "Is Interest Day"
+     },
+     "status": {
+      "type": "string",
+      "title": "Status"
+     },
+     "drift_cause": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Drift Cause"
+     }
+    },
+    "type": "object",
+    "required": [
+     "posted_on",
+     "postings",
+     "net_posted_czk",
+     "expected_closing_czk",
+     "recorded_closing_czk",
+     "drift_czk",
+     "drift_change_czk",
+     "is_interest_day",
+     "status",
+     "drift_cause"
+    ],
+    "title": "LedgerDay"
+   },
+   "LedgerStatus": {
+    "properties": {
+     "status": {
+      "type": "string",
+      "title": "Status"
+     },
+     "final_balance_czk": {
+      "type": "number",
+      "title": "Final Balance Czk"
+     },
+     "final_drift_czk": {
+      "type": "number",
+      "title": "Final Drift Czk"
+     },
+     "posting_days": {
+      "type": "integer",
+      "title": "Posting Days"
+     },
+     "matched_days": {
+      "type": "integer",
+      "title": "Matched Days"
+     },
+     "rounding_days": {
+      "type": "integer",
+      "title": "Rounding Days"
+     },
+     "break_days": {
+      "type": "integer",
+      "title": "Break Days"
+     },
+     "max_abs_drift_czk": {
+      "type": "number",
+      "title": "Max Abs Drift Czk"
+     },
+     "first_drift_on": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "First Drift On"
+     }
+    },
+    "type": "object",
+    "required": [
+     "status",
+     "final_balance_czk",
+     "final_drift_czk",
+     "posting_days",
+     "matched_days",
+     "rounding_days",
+     "break_days",
+     "max_abs_drift_czk",
+     "first_drift_on"
+    ],
+    "title": "LedgerStatus"
+   },
+   "Loan": {
+    "properties": {
+     "loan_id": {
+      "type": "integer",
+      "title": "Loan Id"
+     },
+     "granted_on": {
+      "type": "string",
+      "format": "date",
+      "title": "Granted On"
+     },
+     "amount_czk": {
+      "type": "number",
+      "title": "Amount Czk"
+     },
+     "duration_months": {
+      "type": "integer",
+      "title": "Duration Months"
+     },
+     "monthly_payment_czk": {
+      "type": "number",
+      "title": "Monthly Payment Czk"
+     },
+     "status": {
+      "type": "string",
+      "title": "Status"
+     },
+     "is_bad": {
+      "type": "boolean",
+      "title": "Is Bad"
+     },
+     "installments_due": {
+      "type": "integer",
+      "title": "Installments Due"
+     },
+     "installments_paid": {
+      "type": "integer",
+      "title": "Installments Paid"
+     },
+     "shortfall_czk": {
+      "type": "number",
+      "title": "Shortfall Czk"
+     },
+     "repayment_position": {
+      "type": "string",
+      "title": "Repayment Position"
+     },
+     "risk_band": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Risk Band"
+     },
+     "pd": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Pd"
+     }
+    },
+    "type": "object",
+    "required": [
+     "loan_id",
+     "granted_on",
+     "amount_czk",
+     "duration_months",
+     "monthly_payment_czk",
+     "status",
+     "is_bad",
+     "installments_due",
+     "installments_paid",
+     "shortfall_czk",
+     "repayment_position",
+     "risk_band",
+     "pd"
+    ],
+    "title": "Loan"
+   },
+   "LoanDetail": {
+    "properties": {
+     "loan_id": {
+      "type": "integer",
+      "title": "Loan Id"
+     },
+     "account_id": {
+      "type": "integer",
+      "title": "Account Id"
+     },
+     "region": {
+      "type": "string",
+      "title": "Region"
+     },
+     "granted_on": {
+      "type": "string",
+      "format": "date",
+      "title": "Granted On"
+     },
+     "amount_czk": {
+      "type": "number",
+      "title": "Amount Czk"
+     },
+     "duration_months": {
+      "type": "integer",
+      "title": "Duration Months"
+     },
+     "status_code": {
+      "type": "string",
+      "title": "Status Code"
+     },
+     "defaulted": {
+      "type": "boolean",
+      "title": "Defaulted"
+     },
+     "pd": {
+      "type": "number",
+      "title": "Pd"
+     },
+     "out_of_fold_pd": {
+      "type": "number",
+      "title": "Out Of Fold Pd"
+     },
+     "score_points": {
+      "type": "integer",
+      "title": "Score Points"
+     },
+     "risk_band": {
+      "type": "string",
+      "title": "Risk Band"
+     },
+     "owner_age": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Owner Age"
+     },
+     "owner_gender": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Owner Gender"
+     },
+     "repayment_position": {
+      "type": "string",
+      "title": "Repayment Position"
+     },
+     "installments_due": {
+      "type": "integer",
+      "title": "Installments Due"
+     },
+     "installments_paid": {
+      "type": "integer",
+      "title": "Installments Paid"
+     },
+     "shortfall_czk": {
+      "type": "number",
+      "title": "Shortfall Czk"
+     },
+     "score": {
+      "$ref": "#/components/schemas/Score"
+     }
+    },
+    "type": "object",
+    "required": [
+     "loan_id",
+     "account_id",
+     "region",
+     "granted_on",
+     "amount_czk",
+     "duration_months",
+     "status_code",
+     "defaulted",
+     "pd",
+     "out_of_fold_pd",
+     "score_points",
+     "risk_band",
+     "owner_age",
+     "owner_gender",
+     "repayment_position",
+     "installments_due",
+     "installments_paid",
+     "shortfall_czk",
+     "score"
+    ],
+    "title": "LoanDetail"
+   },
+   "LoanRow": {
+    "properties": {
+     "loan_id": {
+      "type": "integer",
+      "title": "Loan Id"
+     },
+     "account_id": {
+      "type": "integer",
+      "title": "Account Id"
+     },
+     "region": {
+      "type": "string",
+      "title": "Region"
+     },
+     "granted_on": {
+      "type": "string",
+      "format": "date",
+      "title": "Granted On"
+     },
+     "amount_czk": {
+      "type": "number",
+      "title": "Amount Czk"
+     },
+     "duration_months": {
+      "type": "integer",
+      "title": "Duration Months"
+     },
+     "status_code": {
+      "type": "string",
+      "title": "Status Code"
+     },
+     "defaulted": {
+      "type": "boolean",
+      "title": "Defaulted"
+     },
+     "pd": {
+      "type": "number",
+      "title": "Pd"
+     },
+     "out_of_fold_pd": {
+      "type": "number",
+      "title": "Out Of Fold Pd"
+     },
+     "score_points": {
+      "type": "integer",
+      "title": "Score Points"
+     },
+     "risk_band": {
+      "type": "string",
+      "title": "Risk Band"
+     }
+    },
+    "type": "object",
+    "required": [
+     "loan_id",
+     "account_id",
+     "region",
+     "granted_on",
+     "amount_czk",
+     "duration_months",
+     "status_code",
+     "defaulted",
+     "pd",
+     "out_of_fold_pd",
+     "score_points",
+     "risk_band"
+    ],
+    "title": "LoanRow"
+   },
+   "ModelCard": {
+    "properties": {
+     "features": {
+      "items": {
+       "$ref": "#/components/schemas/FeatureSpec"
+      },
+      "type": "array",
+      "title": "Features"
+     },
+     "trained_on_loans": {
+      "type": "integer",
+      "title": "Trained On Loans"
+     },
+     "trained_on_defaults": {
+      "type": "integer",
+      "title": "Trained On Defaults"
+     },
+     "regularisation_c": {
+      "type": "number",
+      "title": "Regularisation C"
+     },
+     "base_points": {
+      "type": "integer",
+      "title": "Base Points"
+     },
+     "base_odds": {
+      "type": "integer",
+      "title": "Base Odds"
+     },
+     "points_to_double": {
+      "type": "integer",
+      "title": "Points To Double"
+     },
+     "bands": {
+      "additionalProperties": {
+       "type": "string"
+      },
+      "type": "object",
+      "title": "Bands"
+     },
+     "excluded_inputs": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Excluded Inputs"
+     }
+    },
+    "type": "object",
+    "required": [
+     "features",
+     "trained_on_loans",
+     "trained_on_defaults",
+     "regularisation_c",
+     "base_points",
+     "base_odds",
+     "points_to_double",
+     "bands",
+     "excluded_inputs"
+    ],
+    "title": "ModelCard"
+   },
+   "MonthDrift": {
+    "properties": {
+     "month": {
+      "type": "string",
+      "title": "Month"
+     },
+     "interest_rounding_czk": {
+      "type": "number",
+      "title": "Interest Rounding Czk"
+     },
+     "other_czk": {
+      "type": "number",
+      "title": "Other Czk"
+     }
+    },
+    "type": "object",
+    "required": [
+     "month",
+     "interest_rounding_czk",
+     "other_czk"
+    ],
+    "title": "MonthDrift"
+   },
+   "MonthTurnover": {
+    "properties": {
+     "month": {
+      "type": "string",
+      "format": "date",
+      "title": "Month"
+     },
+     "credits_czk": {
+      "type": "number",
+      "title": "Credits Czk"
+     },
+     "debits_czk": {
+      "type": "number",
+      "title": "Debits Czk"
+     },
+     "cash_in_czk": {
+      "type": "number",
+      "title": "Cash In Czk"
+     },
+     "closing_balance_czk": {
+      "type": "number",
+      "title": "Closing Balance Czk"
+     }
+    },
+    "type": "object",
+    "required": [
+     "month",
+     "credits_czk",
+     "debits_czk",
+     "cash_in_czk",
+     "closing_balance_czk"
+    ],
+    "title": "MonthTurnover"
+   },
+   "OrderRow": {
+    "properties": {
+     "order_id": {
+      "type": "integer",
+      "title": "Order Id"
+     },
+     "account_id": {
+      "type": "integer",
+      "title": "Account Id"
+     },
+     "region": {
+      "type": "string",
+      "title": "Region"
+     },
+     "purpose": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Purpose"
+     },
+     "payee_bank": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Payee Bank"
+     },
+     "amount_czk": {
+      "type": "number",
+      "title": "Amount Czk"
+     },
+     "months_due": {
+      "type": "integer",
+      "title": "Months Due"
+     },
+     "months_paid": {
+      "type": "integer",
+      "title": "Months Paid"
+     },
+     "months_missed": {
+      "type": "integer",
+      "title": "Months Missed"
+     },
+     "status": {
+      "type": "string",
+      "title": "Status"
+     }
+    },
+    "type": "object",
+    "required": [
+     "order_id",
+     "account_id",
+     "region",
+     "purpose",
+     "payee_bank",
+     "amount_czk",
+     "months_due",
+     "months_paid",
+     "months_missed",
+     "status"
+    ],
+    "title": "OrderRow"
+   },
+   "Overview": {
+    "properties": {
+     "regions": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Regions"
+     },
+     "accounts": {
+      "type": "integer",
+      "title": "Accounts"
+     },
+     "alerts_by_status": {
+      "items": {
+       "$ref": "#/components/schemas/Count"
+      },
+      "type": "array",
+      "title": "Alerts By Status"
+     },
+     "alerts_by_scenario": {
+      "items": {
+       "$ref": "#/components/schemas/Count"
+      },
+      "type": "array",
+      "title": "Alerts By Scenario"
+     },
+     "my_open_cases": {
+      "type": "integer",
+      "title": "My Open Cases"
+     },
+     "awaiting_my_decision": {
+      "type": "integer",
+      "title": "Awaiting My Decision"
+     },
+     "ledger_by_status": {
+      "items": {
+       "$ref": "#/components/schemas/Count"
+      },
+      "type": "array",
+      "title": "Ledger By Status"
+     },
+     "standing_order_exceptions": {
+      "type": "integer",
+      "title": "Standing Order Exceptions"
+     },
+     "loans_by_band": {
+      "items": {
+       "$ref": "#/components/schemas/Count"
+      },
+      "type": "array",
+      "title": "Loans By Band",
+      "description": "value: loans that defaulted"
+     },
+     "build": {
+      "$ref": "#/components/schemas/Build"
+     }
+    },
+    "type": "object",
+    "required": [
+     "regions",
+     "accounts",
+     "alerts_by_status",
+     "alerts_by_scenario",
+     "my_open_cases",
+     "awaiting_my_decision",
+     "ledger_by_status",
+     "standing_order_exceptions",
+     "loans_by_band",
+     "build"
+    ],
+    "title": "Overview"
+   },
+   "Page_AccessRow_": {
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/AccessRow"
+      },
+      "type": "array",
+      "title": "Items"
+     },
+     "total": {
+      "type": "integer",
+      "title": "Total"
+     },
+     "page": {
+      "type": "integer",
+      "title": "Page"
+     },
+     "page_size": {
+      "type": "integer",
+      "title": "Page Size"
+     }
+    },
+    "type": "object",
+    "required": [
+     "items",
+     "total",
+     "page",
+     "page_size"
+    ],
+    "title": "Page[AccessRow]"
+   },
+   "Page_AccountRow_": {
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/AccountRow"
+      },
+      "type": "array",
+      "title": "Items"
+     },
+     "total": {
+      "type": "integer",
+      "title": "Total"
+     },
+     "page": {
+      "type": "integer",
+      "title": "Page"
+     },
+     "page_size": {
+      "type": "integer",
+      "title": "Page Size"
+     }
+    },
+    "type": "object",
+    "required": [
+     "items",
+     "total",
+     "page",
+     "page_size"
+    ],
+    "title": "Page[AccountRow]"
+   },
+   "Page_AlertRow_": {
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/AlertRow"
+      },
+      "type": "array",
+      "title": "Items"
+     },
+     "total": {
+      "type": "integer",
+      "title": "Total"
+     },
+     "page": {
+      "type": "integer",
+      "title": "Page"
+     },
+     "page_size": {
+      "type": "integer",
+      "title": "Page Size"
+     }
+    },
+    "type": "object",
+    "required": [
+     "items",
+     "total",
+     "page",
+     "page_size"
+    ],
+    "title": "Page[AlertRow]"
+   },
+   "Page_CaseEventRow_": {
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/CaseEventRow"
+      },
+      "type": "array",
+      "title": "Items"
+     },
+     "total": {
+      "type": "integer",
+      "title": "Total"
+     },
+     "page": {
+      "type": "integer",
+      "title": "Page"
+     },
+     "page_size": {
+      "type": "integer",
+      "title": "Page Size"
+     }
+    },
+    "type": "object",
+    "required": [
+     "items",
+     "total",
+     "page",
+     "page_size"
+    ],
+    "title": "Page[CaseEventRow]"
+   },
+   "Page_LoanRow_": {
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/LoanRow"
+      },
+      "type": "array",
+      "title": "Items"
+     },
+     "total": {
+      "type": "integer",
+      "title": "Total"
+     },
+     "page": {
+      "type": "integer",
+      "title": "Page"
+     },
+     "page_size": {
+      "type": "integer",
+      "title": "Page Size"
+     }
+    },
+    "type": "object",
+    "required": [
+     "items",
+     "total",
+     "page",
+     "page_size"
+    ],
+    "title": "Page[LoanRow]"
+   },
+   "Page_OrderRow_": {
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/OrderRow"
+      },
+      "type": "array",
+      "title": "Items"
+     },
+     "total": {
+      "type": "integer",
+      "title": "Total"
+     },
+     "page": {
+      "type": "integer",
+      "title": "Page"
+     },
+     "page_size": {
+      "type": "integer",
+      "title": "Page Size"
+     }
+    },
+    "type": "object",
+    "required": [
+     "items",
+     "total",
+     "page",
+     "page_size"
+    ],
+    "title": "Page[OrderRow]"
+   },
+   "Page_Posting_": {
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/Posting"
+      },
+      "type": "array",
+      "title": "Items"
+     },
+     "total": {
+      "type": "integer",
+      "title": "Total"
+     },
+     "page": {
+      "type": "integer",
+      "title": "Page"
+     },
+     "page_size": {
+      "type": "integer",
+      "title": "Page Size"
+     }
+    },
+    "type": "object",
+    "required": [
+     "items",
+     "total",
+     "page",
+     "page_size"
+    ],
+    "title": "Page[Posting]"
+   },
+   "PersonaOut": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "title": {
+      "type": "string",
+      "title": "Title"
+     },
+     "role": {
+      "type": "string",
+      "title": "Role"
+     },
+     "region": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Region"
+     },
+     "sees_personal_data": {
+      "type": "boolean",
+      "title": "Sees Personal Data"
+     },
+     "can_decide_escalations": {
+      "type": "boolean",
+      "title": "Can Decide Escalations"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "name",
+     "title",
+     "role",
+     "region",
+     "sees_personal_data",
+     "can_decide_escalations"
+    ],
+    "title": "PersonaOut"
+   },
+   "Posting": {
+    "properties": {
+     "transaction_id": {
+      "type": "integer",
+      "title": "Transaction Id"
+     },
+     "posted_on": {
+      "type": "string",
+      "format": "date",
+      "title": "Posted On"
+     },
+     "direction": {
+      "type": "string",
+      "title": "Direction"
+     },
+     "channel": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Channel"
+     },
+     "purpose": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Purpose"
+     },
+     "amount_czk": {
+      "type": "number",
+      "title": "Amount Czk"
+     },
+     "balance_after_czk": {
+      "type": "number",
+      "title": "Balance After Czk"
+     },
+     "partner_bank": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Partner Bank"
+     },
+     "partner_account": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Partner Account"
+     }
+    },
+    "type": "object",
+    "required": [
+     "transaction_id",
+     "posted_on",
+     "direction",
+     "channel",
+     "purpose",
+     "amount_czk",
+     "balance_after_czk",
+     "partner_bank",
+     "partner_account"
+    ],
+    "title": "Posting"
+   },
+   "Ready": {
+    "properties": {
+     "status": {
+      "type": "string",
+      "title": "Status"
+     },
+     "serving_db": {
+      "type": "boolean",
+      "title": "Serving Db"
+     },
+     "ops_db": {
+      "type": "boolean",
+      "title": "Ops Db"
+     },
+     "data_revision": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Data Revision"
+     }
+    },
+    "type": "object",
+    "required": [
+     "status",
+     "serving_db",
+     "ops_db",
+     "data_revision"
+    ],
+    "title": "Ready"
+   },
+   "Score": {
+    "properties": {
+     "pd": {
+      "type": "number",
+      "title": "Pd"
+     },
+     "points": {
+      "type": "integer",
+      "title": "Points"
+     },
+     "band": {
+      "type": "string",
+      "title": "Band"
+     },
+     "reasons": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Reasons",
+      "description": "What raised the risk most, in order: the adverse-action reasons"
+     },
+     "contributions": {
+      "items": {
+       "$ref": "#/components/schemas/Contribution"
+      },
+      "type": "array",
+      "title": "Contributions"
+     }
+    },
+    "type": "object",
+    "required": [
+     "pd",
+     "points",
+     "band",
+     "reasons",
+     "contributions"
+    ],
+    "title": "Score"
+   },
+   "SessionOut": {
+    "properties": {
+     "persona": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/PersonaOut"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Null when no one is signed in"
+     },
+     "expires_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Expires At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "persona"
+    ],
+    "title": "SessionOut"
+   },
+   "SignIn": {
+    "properties": {
+     "persona_id": {
+      "type": "string",
+      "title": "Persona Id"
+     }
+    },
+    "type": "object",
+    "required": [
+     "persona_id"
+    ],
+    "title": "SignIn"
+   },
+   "StandingOrder": {
+    "properties": {
+     "order_id": {
+      "type": "integer",
+      "title": "Order Id"
+     },
+     "purpose": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Purpose"
+     },
+     "payee_bank": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Payee Bank"
+     },
+     "amount_czk": {
+      "type": "number",
+      "title": "Amount Czk"
+     },
+     "months_due": {
+      "type": "integer",
+      "title": "Months Due"
+     },
+     "months_paid": {
+      "type": "integer",
+      "title": "Months Paid"
+     },
+     "months_missed": {
+      "type": "integer",
+      "title": "Months Missed"
+     },
+     "status": {
+      "type": "string",
+      "title": "Status"
+     }
+    },
+    "type": "object",
+    "required": [
+     "order_id",
+     "purpose",
+     "payee_bank",
+     "amount_czk",
+     "months_due",
+     "months_paid",
+     "months_missed",
+     "status"
+    ],
+    "title": "StandingOrder"
+   },
+   "Summary": {
+    "properties": {
+     "accounts_by_status": {
+      "items": {
+       "$ref": "#/components/schemas/Count"
+      },
+      "type": "array",
+      "title": "Accounts By Status"
+     },
+     "days_by_status": {
+      "items": {
+       "$ref": "#/components/schemas/Count"
+      },
+      "type": "array",
+      "title": "Days By Status"
+     },
+     "drift_by_cause": {
+      "items": {
+       "$ref": "#/components/schemas/Count"
+      },
+      "type": "array",
+      "title": "Drift By Cause",
+      "description": "value: net drift in CZK"
+     },
+     "drift_by_month": {
+      "items": {
+       "$ref": "#/components/schemas/MonthDrift"
+      },
+      "type": "array",
+      "title": "Drift By Month"
+     },
+     "standing_orders_by_status": {
+      "items": {
+       "$ref": "#/components/schemas/Count"
+      },
+      "type": "array",
+      "title": "Standing Orders By Status",
+      "description": "value: months missed"
+     },
+     "loans_by_position": {
+      "items": {
+       "$ref": "#/components/schemas/Count"
+      },
+      "type": "array",
+      "title": "Loans By Position",
+      "description": "value: shortfall against schedule, CZK"
+     }
+    },
+    "type": "object",
+    "required": [
+     "accounts_by_status",
+     "days_by_status",
+     "drift_by_cause",
+     "drift_by_month",
+     "standing_orders_by_status",
+     "loans_by_position"
+    ],
+    "title": "Summary"
+   },
+   "ValidationError": {
+    "properties": {
+     "loc": {
+      "items": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "integer"
+        }
+       ]
+      },
+      "type": "array",
+      "title": "Location"
+     },
+     "msg": {
+      "type": "string",
+      "title": "Message"
+     },
+     "type": {
+      "type": "string",
+      "title": "Error Type"
+     }
+    },
+    "type": "object",
+    "required": [
+     "loc",
+     "msg",
+     "type"
+    ],
+    "title": "ValidationError"
+   }
+  }
+ },
+ "tags": [
+  {
+   "name": "session",
+   "description": "Sign in as a demo persona; the role decides what you can see and do."
+  },
+  {
+   "name": "overview",
+   "description": "What needs attention in your regions."
+  },
+  {
+   "name": "alerts",
+   "description": "The monitoring alert queue and case management."
+  },
+  {
+   "name": "accounts",
+   "description": "One account: holder (masked by role), history, ledger, orders, loan."
+  },
+  {
+   "name": "reconciliation",
+   "description": "Ledger status, causes of drift, standing-order exceptions."
+  },
+  {
+   "name": "credit",
+   "description": "The loan book, score explanations and live scoring."
+  },
+  {
+   "name": "audit",
+   "description": "Case decisions and personal-data access (compliance only)."
+  },
+  {
+   "name": "service",
+   "description": "Health and readiness."
+  }
+ ]
+}

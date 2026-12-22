@@ -3,6 +3,10 @@
 The model is a logistic regression on standardised features, so each feature's share of the score is exact:
 contribution = coefficient × (value − mean) / scale, in log-odds of default. Scorecard points convert that to
 "points lost or gained against an average applicant", the form a credit officer or a declined applicant sees.
+
+Inputs are capped to the range seen in training. A linear model extrapolates without limit, so an applicant
+far outside anything the model learned from would otherwise get an arbitrarily extreme score. Every training loan
+is inside the range by definition, so capping never changes a score the model was validated on.
 """
 
 from __future__ import annotations
@@ -27,7 +31,7 @@ LABELS = {
     "cash_share_of_debits": ("Share of spending taken in cash", "share"),
     "payment_to_income": ("Installment as a share of monthly money in", "share"),
     "district_average_salary_czk": ("District average salary", "CZK"),
-    "district_unemployment_1996": ("District unemployment (1996)", "%"),
+    "district_unemployment_1996": ("District unemployment (1996)", "share"),
     "had_card": ("Held a card", "yes/no"),
 }
 BANDS = (("A", 640), ("B", 600), ("C", 560))  # band is the first whose floor the points exceed; else D
@@ -64,7 +68,8 @@ class CreditModel:
         log_odds = self.intercept
         for f in self.features:
             raw = values.get(f.name)
-            used = f.median if raw is None else float(raw)
+            given = f.median if raw is None else float(raw)
+            used = min(max(given, f.low), f.high)
             c = f.coefficient * (used - f.mean) / f.scale
             log_odds += c
             contributions.append(
@@ -74,6 +79,8 @@ class CreditModel:
                     "unit": LABELS[f.name][1],
                     "value": used,
                     "imputed": raw is None,
+                    "capped": used != given,
+                    "given": given,
                     "typical": f.mean,
                     "log_odds": round(c, 4),
                     "points": round(-self.factor * c, 1),
