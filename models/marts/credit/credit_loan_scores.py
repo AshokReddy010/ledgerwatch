@@ -47,7 +47,9 @@ def _to_pandas(relation) -> pd.DataFrame:
 
 def model(dbt, session):
     dbt.config(materialized="table", packages=["scikit-learn", "pandas", "numpy", "pyarrow"])
-    loans = _to_pandas(dbt.ref("credit_loan_features"))
+    # A table has no row order, and seeded folds are assigned by position: sort so every engine and every run
+    # gets the same folds and therefore the same out-of-fold probabilities.
+    loans = _to_pandas(dbt.ref("credit_loan_features")).sort_values("loan_id").reset_index(drop=True)
 
     X = loans[FEATURES].astype(float)
     X = X.fillna(X.median())

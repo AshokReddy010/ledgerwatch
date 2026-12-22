@@ -43,21 +43,21 @@
     },
     {
       "loans": 136,
-      "mean_pd": 0.043,
-      "default_rate": 0.051
+      "mean_pd": 0.042,
+      "default_rate": 0.029
     },
     {
       "loans": 136,
-      "mean_pd": 0.098,
-      "default_rate": 0.096
+      "mean_pd": 0.096,
+      "default_rate": 0.132
     },
     {
       "loans": 137,
-      "mean_pd": 0.392,
-      "default_rate": 0.394
+      "mean_pd": 0.386,
+      "default_rate": 0.38
     }
   ],
-  "brier": 0.0654,
+  "brier": 0.0663,
   "base_rate_brier": 0.099,
   "coefficients": {
     "days_closed_negative": 1.259,
@@ -101,24 +101,24 @@
   },
   "bands_out_of_fold": {
     "A": {
-      "loans": 115,
+      "loans": 110,
       "defaults": 1,
       "default_rate": 0.009
     },
     "B": {
-      "loans": 176,
+      "loans": 185,
       "defaults": 1,
-      "default_rate": 0.006
+      "default_rate": 0.005
     },
     "C": {
-      "loans": 212,
-      "defaults": 15,
-      "default_rate": 0.071
+      "loans": 219,
+      "defaults": 17,
+      "default_rate": 0.078
     },
     "D": {
-      "loans": 179,
-      "defaults": 59,
-      "default_rate": 0.33
+      "loans": 168,
+      "defaults": 57,
+      "default_rate": 0.339
     }
   },
   "fairness": {
@@ -127,45 +127,45 @@
         "F": {
           "loans": 348,
           "default_rate": 0.118,
-          "mean_pd": 0.116,
-          "auc": 0.883,
-          "approval_rate": 0.744
+          "mean_pd": 0.114,
+          "auc": 0.891,
+          "approval_rate": 0.764
         },
         "M": {
           "loans": 334,
           "default_rate": 0.105,
-          "mean_pd": 0.107,
-          "auc": 0.88,
-          "approval_rate": 0.731
+          "mean_pd": 0.105,
+          "auc": 0.875,
+          "approval_rate": 0.743
         }
       },
-      "adverse_impact_ratio": 0.983
+      "adverse_impact_ratio": 0.973
     },
     "age_band": {
       "groups": {
         "under 30": {
           "loans": 208,
           "default_rate": 0.111,
-          "mean_pd": 0.115,
-          "auc": 0.867,
-          "approval_rate": 0.76
+          "mean_pd": 0.112,
+          "auc": 0.872,
+          "approval_rate": 0.793
         },
         "30-44": {
           "loans": 240,
           "default_rate": 0.104,
-          "mean_pd": 0.114,
-          "auc": 0.87,
-          "approval_rate": 0.713
+          "mean_pd": 0.115,
+          "auc": 0.871,
+          "approval_rate": 0.729
         },
         "45 and over": {
           "loans": 234,
           "default_rate": 0.12,
-          "mean_pd": 0.105,
-          "auc": 0.9,
+          "mean_pd": 0.101,
+          "auc": 0.902,
           "approval_rate": 0.744
         }
       },
-      "adverse_impact_ratio": 0.938
+      "adverse_impact_ratio": 0.919
     }
   }
 }

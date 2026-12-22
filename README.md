@@ -48,9 +48,10 @@ Cash deposits in this bank stop at 49,999 CZK, so the structuring rule looks jus
 pass-through minimum from 30,000 to 50,000 CZK cut its alerts from 5,040 to 156.
 
 **A credit score that ranks and is calibrated.** A logistic scorecard on six months of pre-loan account behaviour
-scores **AUC 0.88** in repeated cross-validation and 0.93 on 1997–98 loans it never saw. A predicted 10% is
-an observed 10%. Gender and age are not inputs, and the score passes the four-fifths test for both (adverse
-impact ratios 0.98 and 0.94). The full validation is in [docs/credit_model.md](docs/credit_model.md).
+scores **AUC 0.88** in repeated cross-validation and 0.93 on 1997–98 loans it never saw. Out-of-fold
+probabilities track observed default rates in every fifth of the book (riskiest fifth: 38.6% predicted, 38.0%
+observed), and a third of band D loans defaulted against under 1% in bands A and B. Gender and age are not
+inputs, and the score passes the four-fifths test for both (adverse impact ratios 0.97 and 0.92). The full validation is in [docs/credit_model.md](docs/credit_model.md).
 
 ## How it's built
 

@@ -27,11 +27,11 @@ The out-of-time score is higher than cross-validation, which is a warning rather
 |---|---|---|
 | 137 | 0.5% | 0.7% |
 | 136 | 1.8% | 0.7% |
-| 136 | 4.3% | 5.1% |
-| 136 | 9.8% | 9.6% |
-| 137 | 39.2% | 39.4% |
+| 136 | 4.2% | 2.9% |
+| 136 | 9.6% | 13.2% |
+| 137 | 38.6% | 38.0% |
 
-Brier score 0.0654 against 0.099 for predicting the base rate for everyone.
+Brier score 0.0663 against 0.099 for predicting the base rate for everyone.
 
 ## Risk bands
 
@@ -43,10 +43,10 @@ The production band comes from the model fitted on every loan, so it has seen ea
 
 | Band | Loans (out of fold) | Defaults | Default rate | Production band: loans | Default rate |
 |---|---|---|---|---|---|
-| A | 115 | 1 | 0.9% | 111 | 0.0% |
-| B | 176 | 1 | 0.6% | 191 | 1.0% |
-| C | 212 | 15 | 7.1% | 206 | 6.3% |
-| D | 179 | 59 | 33.0% | 174 | 35.1% |
+| A | 110 | 1 | 0.9% | 111 | 0.0% |
+| B | 185 | 1 | 0.5% | 191 | 1.0% |
+| C | 219 | 17 | 7.8% | 206 | 6.3% |
+| D | 168 | 57 | 33.9% | 174 | 35.1% |
 
 ## What drives the score
 
@@ -58,20 +58,20 @@ The strongest signals are days closed negative (+1.259), lowest balance (CZK) (-
 
 If the bank declined band D, would one group be declined more than another? The adverse impact ratio is the lower approval rate divided by the higher; the four-fifths rule used in US fair-lending and employment reviews treats a ratio below 0.80 as a flag for review.
 
-**Gender of the account owner** — adverse impact ratio 0.983
+**Gender of the account owner** — adverse impact ratio 0.973
 
 | Group | Loans | Default rate | Mean predicted PD | AUC within group | Approved if D declined |
 |---|---|---|---|---|---|
-| F | 348 | 11.8% | 11.6% | 0.883 | 74.4% |
-| M | 334 | 10.5% | 10.7% | 0.88 | 73.1% |
+| F | 348 | 11.8% | 11.4% | 0.891 | 76.4% |
+| M | 334 | 10.5% | 10.5% | 0.875 | 74.3% |
 
-**Age of the account owner when the loan was granted** — adverse impact ratio 0.938
+**Age of the account owner when the loan was granted** — adverse impact ratio 0.919
 
 | Group | Loans | Default rate | Mean predicted PD | AUC within group | Approved if D declined |
 |---|---|---|---|---|---|
-| under 30 | 208 | 11.1% | 11.5% | 0.867 | 76.0% |
-| 30-44 | 240 | 10.4% | 11.4% | 0.87 | 71.3% |
-| 45 and over | 234 | 12.0% | 10.5% | 0.9 | 74.4% |
+| under 30 | 208 | 11.1% | 11.2% | 0.872 | 79.3% |
+| 30-44 | 240 | 10.4% | 11.5% | 0.871 | 72.9% |
+| 45 and over | 234 | 12.0% | 10.1% | 0.902 | 74.4% |
 
 Groups are small (each has a few dozen defaults at most), so differences of a few points are noise. Mean predicted PD tracks each group's actual default rate, so the model is not systematically harder on one group than its record supports. Any ratio under 0.80 above would need a review of which features drive it before the model could be used.
 
