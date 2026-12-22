@@ -22,6 +22,9 @@ env:
 jobs:
   snowflake:
     name: Deploy, load, build and verify on Snowflake
+    # The account is a time-limited trial; setting the repository variable SNOWFLAKE_ENABLED to false parks
+    # the job without deleting it.
+    if: vars.SNOWFLAKE_ENABLED != 'false'
     runs-on: ubuntu-latest
     environment: snowflake
     permissions:

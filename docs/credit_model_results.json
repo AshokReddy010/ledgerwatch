@@ -1,0 +1,171 @@
+{
+  "loans": 682,
+  "defaults": 76,
+  "c_grid": {
+    "0.01": 0.873,
+    "0.03": 0.882,
+    "0.1": 0.885,
+    "0.3": 0.884,
+    "1.0": 0.882,
+    "3.0": 0.88
+  },
+  "c_chosen": 0.3,
+  "cv_auc": 0.882,
+  "cv_auc_95": [
+    0.802,
+    0.953
+  ],
+  "out_of_time": {
+    "train_loans": 328,
+    "train_defaults": 46,
+    "test_loans": 354,
+    "test_defaults": 30,
+    "auc": 0.925
+  },
+  "censoring_1998": {
+    "loans": 158,
+    "defaults": 4
+  },
+  "baselines": {
+    "payment to income only": 0.681,
+    "balance only": 0.701
+  },
+  "calibration": [
+    {
+      "loans": 137,
+      "mean_pd": 0.005,
+      "default_rate": 0.007
+    },
+    {
+      "loans": 136,
+      "mean_pd": 0.018,
+      "default_rate": 0.007
+    },
+    {
+      "loans": 136,
+      "mean_pd": 0.043,
+      "default_rate": 0.051
+    },
+    {
+      "loans": 136,
+      "mean_pd": 0.098,
+      "default_rate": 0.096
+    },
+    {
+      "loans": 137,
+      "mean_pd": 0.392,
+      "default_rate": 0.394
+    }
+  ],
+  "brier": 0.0654,
+  "base_rate_brier": 0.099,
+  "coefficients": {
+    "days_closed_negative": 1.259,
+    "lowest_balance_czk": -1.004,
+    "cash_share_of_debits": 0.789,
+    "avg_monthly_debits_czk": 0.57,
+    "payment_to_income": 0.466,
+    "had_card": -0.451,
+    "avg_closing_balance_czk": -0.435,
+    "amount_czk": 0.274,
+    "months_of_history": 0.166,
+    "penalty_interest_postings": 0.136,
+    "district_unemployment_1996": -0.112,
+    "duration_months": -0.112,
+    "avg_monthly_credits_czk": -0.108,
+    "account_age_days": -0.103,
+    "district_average_salary_czk": -0.057,
+    "monthly_payment_czk": -0.034
+  },
+  "bands": {
+    "A": {
+      "loans": 111,
+      "defaults": 0,
+      "default_rate": 0.0
+    },
+    "B": {
+      "loans": 191,
+      "defaults": 2,
+      "default_rate": 0.01
+    },
+    "C": {
+      "loans": 206,
+      "defaults": 13,
+      "default_rate": 0.063
+    },
+    "D": {
+      "loans": 174,
+      "defaults": 61,
+      "default_rate": 0.351
+    }
+  },
+  "bands_out_of_fold": {
+    "A": {
+      "loans": 115,
+      "defaults": 1,
+      "default_rate": 0.009
+    },
+    "B": {
+      "loans": 176,
+      "defaults": 1,
+      "default_rate": 0.006
+    },
+    "C": {
+      "loans": 212,
+      "defaults": 15,
+      "default_rate": 0.071
+    },
+    "D": {
+      "loans": 179,
+      "defaults": 59,
+      "default_rate": 0.33
+    }
+  },
+  "fairness": {
+    "owner_gender": {
+      "groups": {
+        "F": {
+          "loans": 348,
+          "default_rate": 0.118,
+          "mean_pd": 0.116,
+          "auc": 0.883,
+          "approval_rate": 0.744
+        },
+        "M": {
+          "loans": 334,
+          "default_rate": 0.105,
+          "mean_pd": 0.107,
+          "auc": 0.88,
+          "approval_rate": 0.731
+        }
+      },
+      "adverse_impact_ratio": 0.983
+    },
+    "age_band": {
+      "groups": {
+        "under 30": {
+          "loans": 208,
+          "default_rate": 0.111,
+          "mean_pd": 0.115,
+          "auc": 0.867,
+          "approval_rate": 0.76
+        },
+        "30-44": {
+          "loans": 240,
+          "default_rate": 0.104,
+          "mean_pd": 0.114,
+          "auc": 0.87,
+          "approval_rate": 0.713
+        },
+        "45 and over": {
+          "loans": 234,
+          "default_rate": 0.12,
+          "mean_pd": 0.105,
+          "auc": 0.9,
+          "approval_rate": 0.744
+        }
+      },
+      "adverse_impact_ratio": 0.938
+    }
+  }
+}

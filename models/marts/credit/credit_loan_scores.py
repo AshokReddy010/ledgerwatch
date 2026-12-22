@@ -33,7 +33,7 @@ FEATURES = [
     "district_unemployment_1996",
     "had_card",
 ]
-C = 0.3  # L2 strength chosen by repeated cross-validation (scripts/credit_report.py)
+C = 0.3  # L2 strength; repeated CV is flat from 0.1 to 1.0 (scripts/credit_report.py shows the grid)
 
 # Scorecard scaling: 600 points at odds of 30 good to 1 bad, 20 points to double the odds.
 BASE_POINTS, BASE_ODDS, POINTS_TO_DOUBLE = 600, 30, 20
