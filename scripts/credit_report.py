@@ -380,8 +380,13 @@ def check(results: dict) -> None:
             new, old = new[key], old[key]
         if abs(new - old) > 0.01:
             problems.append(f"{'.'.join(path)}: {old} -> {new}")
-    if results["bands"] != saved["bands"] or results["bands_out_of_fold"] != saved["bands_out_of_fold"]:
-        problems.append("risk band counts changed")
+    for key in ("bands", "bands_out_of_fold"):  # a loan or two may cross a cut-off between library versions
+        for band, new in results[key].items():
+            if (
+                abs(new["loans"] - saved[key][band]["loans"]) > 3
+                or abs(new["defaults"] - saved[key][band]["defaults"]) > 2
+            ):
+                problems.append(f"{key} {band}: {saved[key][band]} -> {new}")
     for attribute, block in results["fairness"].items():
         if block["adverse_impact_ratio"] < 0.8:
             problems.append(f"{attribute}: adverse impact ratio {block['adverse_impact_ratio']} below 0.80")

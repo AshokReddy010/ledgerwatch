@@ -5,4 +5,4 @@ duckdb>=1.4,<2
 snowflake-connector-python>=4.0,<6
 pandas>=2.2,<3
 numpy>=1.26,<3
-scikit-learn>=1.5,<2
+scikit-learn==1.9.1  # pinned: docs/credit_model.md is generated with it
