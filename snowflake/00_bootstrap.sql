@@ -91,7 +91,10 @@ create user if not exists ledgerwatch_svc
     workload_identity = (
         type = oidc
         issuer = 'https://token.actions.githubusercontent.com'
-        subject = 'repo:AshokReddy010/ledgerwatch:environment:snowflake'
+        -- GitHub's subject names the owner and repository with their immutable IDs, so a renamed or
+        -- re-created repository of the same name cannot sign in as this user.
+        subject = 'repo:AshokReddy010@157133758/ledgerwatch@1507765809:environment:snowflake'
+        oidc_audience_list = ('snowflakecomputing.com')
     )
     default_role = ledgerwatch_transformer
     default_warehouse = ledgerwatch_wh
