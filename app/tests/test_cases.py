@@ -83,3 +83,27 @@ def test_unknown_action_is_a_validation_error(as_persona):
     jana = as_persona("jnovak")
     alert = _open_alert(jana)
     assert jana.post(f"/api/alerts/{alert}/actions", json={"action": "approve", "version": 0}).status_code == 422
+
+
+def test_simultaneous_claims_have_exactly_one_winner(as_persona):
+    """Both requests carry version 0 and race; the database's version check lets only one through."""
+    import threading
+
+    jana, eva = as_persona("jnovak"), as_persona("esvobodova")
+    alert = _open_alert(jana)
+    barrier = threading.Barrier(2)
+    codes: list[int] = []
+
+    def claim(client):
+        barrier.wait()
+        r = client.post(f"/api/alerts/{alert}/actions", json={"action": "claim", "version": 0})
+        codes.append(r.status_code)
+
+    threads = [threading.Thread(target=claim, args=(c,)) for c in (jana, eva)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+    assert sorted(codes) == [200, 409]
+    events = jana.get(f"/api/alerts/{alert}").json()["events"]
+    assert [e["action"] for e in events] == ["claim"]  # one decision recorded, not two

@@ -1,0 +1,21 @@
+# Render Blueprint for the live console (free plan). Render builds the Dockerfile with the default DATA=release,
+# so the image carries the serving database CI built and tested, and deploys only after CI passes on main.
+services:
+  - type: web
+    name: ledgerwatch
+    runtime: docker
+    plan: free
+    region: frankfurt
+    branch: main
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/ready
+    autoDeployTrigger: checksPass
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true # signs sessions; Render generates it, it never leaves Render
+      - key: DATABASE_URL
+        sync: false # the case database (PostgreSQL); set in the Render dashboard, never in the repository
+      - key: LEDGERWATCH_ENV
+        value: production
+      - key: SECURE_COOKIES
+        value: "true"

@@ -3,14 +3,43 @@
 [![CI](https://github.com/AshokReddy010/ledgerwatch/actions/workflows/ci.yml/badge.svg)](https://github.com/AshokReddy010/ledgerwatch/actions/workflows/ci.yml)
 [![Snowflake](https://github.com/AshokReddy010/ledgerwatch/actions/workflows/snowflake.yml/badge.svg)](https://github.com/AshokReddy010/ledgerwatch/actions/workflows/snowflake.yml)
 
-Ledger reconciliation, transaction monitoring and credit risk for a real retail bank, built on **Snowflake** and
-**dbt**, with masking and row-level security enforced in the warehouse.
+Ledger reconciliation, transaction monitoring and credit risk for a real retail bank: a **Snowflake** and **dbt**
+data platform with masking and row-level security enforced in the warehouse, and an **operations console**
+(FastAPI and React) where analysts work alerts as cases and compliance officers decide them.
 
 The data is the bank's own: **1,056,320 postings** on 4,500 accounts of a Czech bank from January 1993 to
 December 1998, with the balance after every posting, 6,471 standing orders, 892 cards and 682 loans with how each
 turned out. It is the PKDD'99 "Berka" dataset, used here in its original files
 ([description](docs/berka_data_description.pdf)) rather than a cleaned copy, because the original's rounding is
 exactly what a reconciliation has to find.
+
+## The console
+
+The console is where the bank's people work: an alert queue with case management, an account view with the
+ledger reconciled day by day, a reconciliation desk, and a credit desk that explains every score input by input
+and scores new applications. Each person sees only what their role allows, enforced by the server with the same
+rules as the Snowflake policies. Every decision lands in an append-only audit trail. Design, security model and
+runbook: [docs/console.md](docs/console.md).
+
+| | |
+|---|---|
+| ![Alert queue](docs/images/console-queue.jpg) | ![An escalated case](docs/images/console-case.jpg) |
+| **Alert queue.** 319 alerts from four scenarios, filtered by case status, scenario and region. | **A case.** Jana escalated it; she cannot decide it, and neither can the officer who escalated, so a second compliance officer sees the report options. |
+| ![Reconciliation](docs/images/console-reconciliation.jpg) | ![A loan explained](docs/images/console-loan.jpg) |
+| **Reconciliation.** What moved the gap between the bank's recorded balances and its postings, and the accounts to investigate. | **Credit.** Points gained or lost per input against a typical applicant, and the main reasons. |
+| ![Audit trail, dark theme](docs/images/console-audit-dark.jpg) | ![Regional analyst on a phone](docs/images/console-phone.jpg) |
+| **Audit trail** (compliance only): every decision and every view of unmasked personal data. | **On a phone,** as the south Moravia analyst: only his region exists for him. |
+
+- **Case workflow:** claim, close or escalate with a written reason. Four eyes on escalations: the officer who
+  decides is never the one who escalated. Optimistic locking means two people acting at once cannot overwrite each
+  other, and a test races them to prove it.
+- **Backend:** FastAPI with typed request and response models, OpenAPI docs, PostgreSQL for cases via SQLAlchemy
+  and Alembic migrations, a read-only DuckDB copy of the marts for the data, JSON logs with request IDs, readiness
+  checks, a CSP and HttpOnly SameSite cookies, rate limiting.
+- **Frontend:** React and TypeScript with a client generated from the API's OpenAPI schema, hand-drawn SVG charts,
+  light and dark themes, keyboard and screen-reader accessible (axe checks every page), works on a phone.
+- **Tested end to end:** 37 API tests on SQLite and PostgreSQL, unit tests, and 27 browser tests against the real
+  API. CI then builds and runs the Docker image, and the live app deploys only when everything passes.
 
 ## What it found
 
@@ -116,7 +145,9 @@ secondary roles turned off, so a session can never combine compliance access wit
 
 ## Run it
 
-Locally, on DuckDB:
+The console, after the data build below: see [docs/console.md](docs/console.md#run-it-locally).
+
+The data platform, locally on DuckDB:
 
 ```bash
 pip install -r requirements-dev.txt
@@ -140,4 +171,6 @@ On Snowflake, run once as `ACCOUNTADMIN`: `snowflake/00_bootstrap.sql`, then the
 | `models/` | staging, intermediate, and marts for core, reconciliation, monitoring and credit |
 | `macros/` | engine-portable SQL and the governance hooks |
 | `tests/` | singular tests: published loan counts, ledger drift limit, no look-ahead in credit features, alert volumes |
-| `docs/` | data description, credit model validation |
+| `app/` | the console's API: roles and masking, case workflow, migrations, tests |
+| `web/` | the console's web app, its unit and browser tests |
+| `docs/` | data description, credit model validation, the console's design and runbook |

@@ -36,11 +36,6 @@ def test_openapi_documents_every_route(client):
 
 def test_migrations_go_down_and_up_again(database_url):
     migrate(database_url, "base", down=True)
-    assert (
-        "cases"
-        not in inspect(create_engine(database_url.replace("postgresql://", "postgresql+psycopg://"))).get_table_names()
-    )
+    assert "cases" not in inspect(create_engine(database_url)).get_table_names()
     migrate(database_url)
-    assert {"cases", "case_events", "access_events"} <= set(
-        inspect(create_engine(database_url.replace("postgresql://", "postgresql+psycopg://"))).get_table_names()
-    )
+    assert {"cases", "case_events", "access_events"} <= set(inspect(create_engine(database_url)).get_table_names())

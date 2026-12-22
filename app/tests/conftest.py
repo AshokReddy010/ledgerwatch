@@ -32,7 +32,8 @@ def migrate(url: str, revision: str = "head", down: bool = False) -> None:
 def database_url(tmp_path) -> str:
     url = os.environ.get("TEST_DATABASE_URL")
     if url:
-        engine = create_engine(url.replace("postgresql://", "postgresql+psycopg://"))
+        url = url.replace("postgresql://", "postgresql+psycopg://", 1)
+        engine = create_engine(url)
         with engine.begin() as c:  # a clean schema for every test
             c.execute(text("drop schema public cascade; create schema public"))
         engine.dispose()
