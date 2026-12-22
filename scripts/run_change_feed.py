@@ -20,13 +20,15 @@ def main() -> None:
     cur = con.cursor()
     cur.execute("use schema LEDGERWATCH.OPS")
     cur.execute("alter task merge_daily_postings resume")  # a child must be resumed for the root to trigger it
-    started = cur.execute("select current_timestamp()").fetchone()[0]
+    started = cur.execute("select to_varchar(current_timestamp(), 'YYYY-MM-DD HH24:MI:SS.FF3 TZHTZM')").fetchone()[0]
     cur.execute("execute task ingest_daily_files")
     deadline = time.time() + 600
+    states: dict[str, str] = {}
     while time.time() < deadline:
         rows = cur.execute(
             """select name, state from table(information_schema.task_history(
-                   scheduled_time_range_start => %s, result_limit => 10))
+                   scheduled_time_range_start => to_timestamp_ltz(%s, 'YYYY-MM-DD HH24:MI:SS.FF3 TZHTZM'),
+                   result_limit => 10))
                where name in ('INGEST_DAILY_FILES', 'MERGE_DAILY_POSTINGS')""",
             (started,),
         ).fetchall()

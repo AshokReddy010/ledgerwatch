@@ -46,7 +46,7 @@ def _to_pandas(relation) -> pd.DataFrame:
 
 
 def model(dbt, session):
-    dbt.config(materialized="table", packages=["scikit-learn", "pandas", "numpy"])
+    dbt.config(materialized="table", packages=["scikit-learn", "pandas", "numpy", "pyarrow"])
     loans = _to_pandas(dbt.ref("credit_loan_features"))
 
     X = loans[FEATURES].astype(float)
