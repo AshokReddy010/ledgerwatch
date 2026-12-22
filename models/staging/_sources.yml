@@ -1,0 +1,29 @@
+version: 2
+
+sources:
+  - name: bank
+    description: >
+      The bank's original files from the PKDD'99 Discovery Challenge (Berka dataset), landed unchanged by
+      scripts/load_raw.py. Every column is text as written by the bank: Czech codes, YYMMDD dates, birth numbers.
+    schema: raw
+    loaded_at_field: _loaded_at
+    tables:
+      - name: account
+        description: One row per account. 4,500 rows.
+      - name: client
+        description: One row per client; birth_number holds the date of birth and, for women, 50 added to the month.
+      - name: disp
+        description: Links clients to accounts as OWNER or DISPONENT (authorised user).
+      - name: card
+        description: Cards issued on a disposition.
+      - name: district
+        description: Demographics of the 77 districts; columns A1 to A16 as in the bank's documentation.
+      - name: loan
+        description: One loan per account at most; status is the repayment outcome (A, B, C, D).
+      - name: order
+        identifier: ORDER
+        quoting:
+          identifier: true  # ORDER is a reserved word on Snowflake
+        description: Standing payment orders. They carry no start date.
+      - name: trans
+        description: Every posting on every account, 1993 to 1998, with the balance after it.

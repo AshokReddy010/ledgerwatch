@@ -1,0 +1,22 @@
+# Local and CI runs use DuckDB. The snowflake target signs in with workload identity federation: the GitHub
+# Actions OIDC token in SNOWFLAKE_OIDC_TOKEN. There is no password or key.
+ledgerwatch:
+  target: "{{ env_var('LEDGERWATCH_TARGET', 'duckdb') }}"
+  outputs:
+    duckdb:
+      type: duckdb
+      path: "{{ env_var('LEDGERWATCH_DUCKDB', 'ledgerwatch.duckdb') }}"
+      threads: 4
+    snowflake:
+      type: snowflake
+      account: "{{ env_var('SNOWFLAKE_ACCOUNT', '') }}"
+      user: "{{ env_var('SNOWFLAKE_USER', 'LEDGERWATCH_SVC') }}"
+      authenticator: workload_identity
+      workload_identity_provider: OIDC
+      token: "{{ env_var('SNOWFLAKE_OIDC_TOKEN', '') }}"
+      role: LEDGERWATCH_TRANSFORMER
+      warehouse: LEDGERWATCH_WH
+      database: LEDGERWATCH
+      schema: ANALYTICS
+      threads: 8
+      query_tag: ledgerwatch-dbt

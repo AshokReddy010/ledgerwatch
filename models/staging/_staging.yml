@@ -1,0 +1,95 @@
+version: 2
+
+models:
+  - name: stg_accounts
+    columns:
+      - name: account_id
+        data_tests: [unique, not_null]
+      - name: statement_frequency
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["monthly", "weekly", "after each transaction"]
+  - name: stg_clients
+    description: Birth number decoded into birth_date and gender; the raw identifier stops here.
+    columns:
+      - name: client_id
+        data_tests: [unique, not_null]
+      - name: birth_date
+        data_tests: [not_null]
+      - name: gender
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["F", "M"]
+  - name: stg_dispositions
+    columns:
+      - name: disposition_id
+        data_tests: [unique, not_null]
+      - name: account_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_accounts')
+                field: account_id
+      - name: client_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_clients')
+                field: client_id
+  - name: stg_cards
+    columns:
+      - name: card_id
+        data_tests: [unique, not_null]
+      - name: disposition_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_dispositions')
+                field: disposition_id
+  - name: stg_districts
+    columns:
+      - name: district_id
+        data_tests: [unique, not_null]
+  - name: stg_loans
+    columns:
+      - name: loan_id
+        data_tests: [unique, not_null]
+      - name: account_id
+        description: An account has at most one loan.
+        data_tests:
+          - unique
+          - relationships:
+              arguments:
+                to: ref('stg_accounts')
+                field: account_id
+      - name: status_code
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["A", "B", "C", "D"]
+  - name: stg_standing_orders
+    columns:
+      - name: order_id
+        data_tests: [unique, not_null]
+  - name: stg_transactions
+    columns:
+      - name: transaction_id
+        data_tests: [unique, not_null]
+      - name: account_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_accounts')
+                field: account_id
+      - name: posted_on
+        data_tests: [not_null]
+      - name: amount_czk
+        data_tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0

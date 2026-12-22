@@ -1,0 +1,105 @@
+version: 2
+
+models:
+  - name: dim_accounts
+    description: One row per account with its branch district, owner, cards and loan.
+    columns:
+      - name: account_id
+        data_tests: [unique, not_null]
+      - name: owner_client_id
+        description: Every account has exactly one owner.
+        data_tests: [not_null]
+  - name: dim_clients
+    description: Clients. birth_date and gender are personal data, masked on Snowflake for all roles but compliance.
+    columns:
+      - name: client_id
+        data_tests: [unique, not_null]
+  - name: dim_districts
+    columns:
+      - name: district_id
+        data_tests: [unique, not_null]
+  - name: fct_transactions
+    description: Every posting, incremental with a three-day lookback.
+    columns:
+      - name: transaction_id
+        data_tests: [unique, not_null]
+  - name: fct_account_months
+    description: One row per account and active month.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [account_id, month]
+  - name: rec_ledger_daily
+    description: >
+      Recorded closing balance against the sum of postings, per account and day. Rounding differences (within
+      rounding_tolerance_czk) are reported, not failed; drift_cause says whether the day carried an interest posting.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [account_id, posted_on]
+    columns:
+      - name: status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["matched", "rounding difference", "break"]
+  - name: rec_ledger_accounts
+    columns:
+      - name: account_id
+        data_tests: [unique, not_null]
+      - name: status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["reconciled", "rounding only", "needs investigation"]
+  - name: rec_standing_orders
+    columns:
+      - name: order_id
+        data_tests: [unique, not_null]
+      - name: status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["executing as ordered", "missed months", "stopped while on file", "never executed"]
+  - name: rec_loan_repayments
+    columns:
+      - name: loan_id
+        data_tests: [unique, not_null]
+  - name: mon_alerts
+    description: Alerts from the four monitoring scenarios; one row per scenario, account and alert date.
+    columns:
+      - name: alert_id
+        data_tests: [unique, not_null]
+      - name: scenario
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["structuring", "pass-through", "dormant reactivation", "turnover spike"]
+  - name: mon_threshold_tuning
+    description: Alert volumes for every combination of pass-through thresholds; exactly one is the current setting.
+  - name: credit_loan_features
+    description: Point-in-time features at the grant date of each loan, and whether it defaulted (status B or D).
+    columns:
+      - name: loan_id
+        data_tests: [unique, not_null]
+      - name: months_of_history
+        data_tests: [not_null]
+  - name: credit_loan_scores
+    description: >
+      Probability of default per loan from a dbt Python model (Snowpark on Snowflake). out_of_fold_pd comes from a
+      model that never saw the loan and is the one to evaluate; pd and score_points come from the model fitted on all
+      loans. Bands: A 641+, B 601 to 640, C 561 to 600, D 560 or less.
+    columns:
+      - name: loan_id
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('credit_loan_features')
+                field: loan_id
+      - name: risk_band
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["A", "B", "C", "D"]

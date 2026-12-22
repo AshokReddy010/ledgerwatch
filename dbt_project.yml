@@ -1,0 +1,58 @@
+name: ledgerwatch
+version: "1.0.0"
+config-version: 2
+profile: ledgerwatch
+
+model-paths: ["models"]
+macro-paths: ["macros"]
+test-paths: ["tests"]
+target-path: target
+clean-targets: [target, dbt_packages]
+
+vars:
+  # The data ends on 31 December 1998; "today" for arrears and dormancy is the day after.
+  as_of_date: "1999-01-01"
+  # A recorded balance within this many crowns of the sum of postings is a rounding difference, not a break.
+  rounding_tolerance_czk: 1.00
+  monitoring:
+    # Cash deposits just under a reporting threshold, repeated within a short window (structuring).
+    cash_threshold_czk: 50000
+    structuring_floor_share: 0.80
+    structuring_min_deposits: 3
+    structuring_window_days: 7
+    # Money in and straight back out (pass-through).
+    pass_through_window_days: 3
+    pass_through_min_share: 0.90
+    pass_through_min_amount_czk: 50000  # set from mon_threshold_tuning: 156 alerts instead of 5,040 at 30,000
+    # Long silence, then a large credit.
+    dormant_days: 180
+    dormant_min_credit_czk: 30000
+    # A month far above the account's own normal.
+    spike_multiple: 5
+    spike_min_month_czk: 150000  # 95 alerts on 93 accounts; 100,000 alerted on 250 accounts (5.6%)
+
+models:
+  ledgerwatch:
+    +materialized: view
+    staging:
+      +schema: staging
+    intermediate:
+      +schema: intermediate
+    marts:
+      +materialized: table
+      +post-hook: ["{{ ledgerwatch.grant_read() }}"]
+      core:
+        +schema: core
+      reconciliation:
+        +schema: reconciliation
+      monitoring:
+        +schema: monitoring
+      credit:
+        +schema: credit
+
+
+on-run-end:
+  - "{{ ledgerwatch.grant_schema_usage() }}"
+
+flags:
+  send_anonymous_usage_stats: false
