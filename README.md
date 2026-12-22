@@ -56,7 +56,7 @@ inputs, and the score passes the four-fifths test for both (adverse impact ratio
 ## How it's built
 
 ```mermaid
-flowchart LR
+flowchart TB
     files["Bank files<br/>8 tables, .asc"] -->|PUT + COPY| raw["RAW<br/>to 30 Nov 1998"]
     daily["31 daily files<br/>December 1998"] -->|task: COPY| landing["OPS.trans_landing"]
     landing -->|stream| merge["task: MERGE<br/>dedup on trans_id"]
