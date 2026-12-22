@@ -1,6 +1,13 @@
 name: CI
 
-# Every push and pull request: load the bank's files into DuckDB, build and test the whole dbt project, lint.
+# Every push and pull request:
+#   data      land the bank's files, dbt build with every test, the credit model check, the serving database,
+#             and the API's tests on SQLite and on PostgreSQL
+#   web       lint, typecheck, unit tests, production build, then browser tests against the real API
+#   image     build the production Docker image and check the running container answers
+#   publish   on main, once everything above passed: publish the tested serving database for the live app
+#
+# The live app on Render deploys only after all of these checks pass on main.
 on:
   push:
     branches: [main]
@@ -15,9 +22,20 @@ env:
   DBT_SEND_ANONYMOUS_USAGE_STATS: "False"
 
 jobs:
-  build:
-    name: Load, build and test on DuckDB
+  data:
+    name: Data build, API tests
     runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: ledgerwatch
+          POSTGRES_PASSWORD: ledgerwatch
+          POSTGRES_DB: ledgerwatch_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U ledgerwatch" --health-interval 5s --health-timeout 5s --health-retries 10
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
@@ -33,10 +51,34 @@ jobs:
         run: python scripts/load_raw.py
       - name: dbt build (models and every test)
         run: dbt build --profiles-dir .
-      - name: Python tests
-        run: python -m pytest -q
+      - name: Loader tests
+        run: python -m pytest -q tests_py
       - name: Credit model results unchanged (AUC, calibration, bands, fairness)
         run: python scripts/credit_report.py --check
+      - name: Build the serving database (and check the exported model reproduces dbt's scores)
+        run: python scripts/build_serving.py
+      - name: API tests on SQLite
+        run: python -m pytest -q app/tests
+      - name: API tests on PostgreSQL
+        env:
+          TEST_DATABASE_URL: postgresql://ledgerwatch:ledgerwatch@localhost:5432/ledgerwatch_test
+        run: python -m pytest -q app/tests
+      - name: Migrations match the models
+        env:
+          DATABASE_URL: postgresql://ledgerwatch:ledgerwatch@localhost:5432/ledgerwatch_test
+        run: |
+          alembic -c app/alembic.ini downgrade base
+          alembic -c app/alembic.ini upgrade head
+          alembic -c app/alembic.ini check
+      - name: OpenAPI schema is committed and current
+        run: |
+          python scripts/export_openapi.py
+          git diff --exit-code web/openapi.json || (echo "::error::web/openapi.json is stale: run scripts/export_openapi.py" && exit 1)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: serving-db
+          path: serving/ledgerwatch_serving.duckdb
+          retention-days: 7
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -44,3 +86,108 @@ jobs:
           path: |
             target/manifest.json
             target/run_results.json
+
+  web:
+    name: Web app and browser tests
+    needs: data
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - run: pip install -r ../requirements-app.txt
+      - uses: actions/download-artifact@v5
+        with:
+          name: serving-db
+          path: serving
+      - run: npm ci --no-audit --no-fund
+      - name: Types match the API
+        run: |
+          npm run gen:api
+          git diff --exit-code src/api/schema.d.ts || (echo "::error::src/api/schema.d.ts is stale: run npm run gen:api" && exit 1)
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - name: Browser tests (roles, case workflow, accessibility, phone layouts)
+        run: npm run e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: |
+            web/playwright-report
+            web/test-results
+
+  image:
+    name: Production image
+    needs: data
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v5
+        with:
+          name: serving-db
+          path: serving
+      - uses: docker/setup-buildx-action@v3
+      - name: Build
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          load: true
+          tags: ledgerwatch-console:ci
+          build-args: DATA=local
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: The container starts, migrates and serves
+        run: |
+          docker run -d --name console -p 8000:8000 \
+            -e SECRET_KEY="$(openssl rand -hex 32)" -e SECURE_COOKIES=false ledgerwatch-console:ci
+          for i in $(seq 1 30); do
+            curl -fsS localhost:8000/api/ready && break
+            sleep 2
+          done
+          curl -fsS localhost:8000/api/ready
+          curl -fsS localhost:8000/alerts | grep -q '<div id="root">'
+          test "$(curl -s -o /dev/null -w '%{http_code}' localhost:8000/api/overview)" = 401
+          test "$(docker inspect -f '{{.Config.User}}' console)" = app
+          docker logs console | tail -5
+      - name: Size
+        run: docker image ls ledgerwatch-console:ci --format '{{.Size}}'
+
+  publish:
+    name: Publish the serving database
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [web, image]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v5
+        with:
+          name: serving-db
+          path: serving
+      - name: Upload to the serving-data release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release view serving-data >/dev/null 2>&1 || gh release create serving-data --latest=false \
+            --title "Serving database" \
+            --notes "The console's read-only database, rebuilt and tested by CI on every change to main. The Docker image downloads it."
+          gh release upload serving-data serving/ledgerwatch_serving.duckdb --clobber
+          gh release edit serving-data --notes "Built by CI from ${GITHUB_SHA::7}. The console's read-only database, rebuilt and tested on every change to main; the Docker image downloads it."

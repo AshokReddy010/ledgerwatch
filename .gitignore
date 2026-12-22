@@ -10,3 +10,11 @@ __pycache__/
 *.p8
 *.pem
 .env
+serving/*.duckdb
+serving/*.tmp
+web/node_modules/
+web/dist/
+web/test-results/
+web/playwright-report/
+ops.db
+ops.db-*
