@@ -1,5 +1,8 @@
 # The operations console
 
+Live: [ledgerwatch-6ru8.onrender.com](https://ledgerwatch-6ru8.onrender.com) ·
+API: [/api/docs](https://ledgerwatch-6ru8.onrender.com/api/docs)
+
 The console is where the bank's people use what the data project produces. Transaction-monitoring analysts work
 the alert queue, compliance officers decide escalations and file reports, and anyone can open an account, see
 its ledger reconciled day by day, or ask why a loan scored as it did.
@@ -118,7 +121,7 @@ capped.
 
 | Layer | What | Where |
 |---|---|---|
-| API | 37 tests: sessions and forged tokens, every role's masking and regional limits, the whole case workflow including four-eyes and the race, numbers matching the dbt build, credit explanations reproducing dbt's scores, input validation, security headers, rate limiting, migrations down and up | `app/tests`, on SQLite and on PostgreSQL in CI |
+| API | 38 tests: sessions and forged tokens, every role's masking and regional limits, the whole case workflow including four-eyes and the race, numbers matching the dbt build, credit explanations reproducing dbt's scores, input validation, security headers, rate limiting, migrations down and up | `app/tests`, on SQLite and on PostgreSQL in CI |
 | Front end | formatting, chart scales, the case panel's rules and its handling of a conflict | `web/src/**/*.test.ts(x)` |
 | Browser | 27 tests on the production build against the real API: each role, the four-eyes case end to end across three people, two analysts racing for one alert, accessibility (axe, WCAG 2 AA) on every page in light and dark, phone layouts | `web/e2e` |
 | Image | the Docker image builds, migrates, starts as a non-root user, and answers | CI `image` job |
@@ -129,7 +132,8 @@ capped.
 **Health.** `GET /api/health` answers when the process is up. `GET /api/ready` answers 200 only when both
 databases respond, and names the data revision it is serving. Render routes traffic on `/api/ready`.
 
-**Logs.** One JSON line per API request: request ID, method, path, status, milliseconds. Every response carries
+**Logs.** One JSON line per API request: request ID, method, path, status, milliseconds. Successful health
+and readiness probes are not logged, so the platform's checks every few seconds don't bury real traffic. Every response carries
 its `X-Request-ID`, and error messages in the app show it, so a user's screenshot leads straight to the log line.
 
 **Deploy.** Merge to main. CI builds the data, runs every test, builds and runs the image, and publishes the

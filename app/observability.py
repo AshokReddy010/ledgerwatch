@@ -14,6 +14,7 @@ from starlette.requests import Request
 from starlette.responses import JSONResponse, Response
 
 log = logging.getLogger("ledgerwatch.access")
+QUIET_PATHS = {"/api/health", "/api/ready"}
 
 # The console loads nothing from other origins: no CDNs, no inline scripts.
 CSP = (
@@ -67,6 +68,9 @@ class RequestContext(BaseHTTPMiddleware):
             response.headers["Content-Security-Policy"] = CSP
         if request.url.path.startswith("/api/"):
             response.headers.setdefault("Cache-Control", "no-store")
+            # The platform probes readiness every few seconds; log those only when they fail.
+            if request.url.path in QUIET_PATHS and response.status_code < 400:
+                return response
             log.info(
                 "request",
                 extra={

@@ -15,6 +15,12 @@ exactly what a reconciliation has to find.
 
 ## The console
 
+**▶ [Live console](https://ledgerwatch-6ru8.onrender.com)** · [API docs](https://ledgerwatch-6ru8.onrender.com/api/docs) ·
+[Design and runbook](docs/console.md)
+
+> Free hosting: after 15 minutes without visitors the first page takes about a minute to wake. Sign in as any of
+> the four people; each sees a different slice of the bank.
+
 The console is where the bank's people work: an alert queue with case management, an account view with the
 ledger reconciled day by day, a reconciliation desk, and a credit desk that explains every score input by input
 and scores new applications. Each person sees only what their role allows, enforced by the server with the same
@@ -38,7 +44,7 @@ runbook: [docs/console.md](docs/console.md).
   checks, a CSP and HttpOnly SameSite cookies, rate limiting.
 - **Frontend:** React and TypeScript with a client generated from the API's OpenAPI schema, hand-drawn SVG charts,
   light and dark themes, keyboard and screen-reader accessible (axe checks every page), works on a phone.
-- **Tested end to end:** 37 API tests on SQLite and PostgreSQL, unit tests, and 27 browser tests against the real
+- **Tested end to end:** 38 API tests on SQLite and PostgreSQL, unit tests, and 27 browser tests against the real
   API. CI then builds and runs the Docker image, and the live app deploys only when everything passes.
 
 ## What it found

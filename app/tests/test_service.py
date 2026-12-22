@@ -39,3 +39,11 @@ def test_migrations_go_down_and_up_again(database_url):
     assert "cases" not in inspect(create_engine(database_url)).get_table_names()
     migrate(database_url)
     assert {"cases", "case_events", "access_events"} <= set(inspect(create_engine(database_url)).get_table_names())
+
+
+def test_successful_probes_are_not_logged_but_requests_are(client, caplog):
+    caplog.set_level("INFO", logger="ledgerwatch.access")
+    client.get("/api/ready")
+    client.get("/api/personas")
+    paths = [getattr(r, "fields", {}).get("path") for r in caplog.records if r.name == "ledgerwatch.access"]
+    assert paths == ["/api/personas"]
