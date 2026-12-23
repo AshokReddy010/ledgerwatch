@@ -6,7 +6,7 @@
 #   build              build it here from the bank's raw files: load, dbt build with every test, export.
 ARG DATA=release
 
-FROM node:22-slim AS web
+FROM node:26-slim AS web
 WORKDIR /web
 COPY web/package.json web/package-lock.json ./
 RUN npm ci --no-audit --no-fund
