@@ -6,6 +6,7 @@ name: CI
 #   web       lint, typecheck, unit tests, production build, then browser tests against the real API
 #   image     build the production Docker image and check the running container answers
 #   publish   on main, once everything above passed: publish the tested serving database for the live app
+#   release-swap  on pull requests: prove the asset swap the publish step uses, on a throwaway draft release
 #
 # The live app on Render deploys only after all of these checks pass on main.
 on:
@@ -177,6 +178,7 @@ jobs:
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
         with:
           name: serving-db
@@ -189,5 +191,31 @@ jobs:
           gh release view serving-data >/dev/null 2>&1 || gh release create serving-data --latest=false \
             --title "Serving database" \
             --notes "The console's read-only database, rebuilt and tested by CI on every change to main. The Docker image downloads it."
-          gh release upload serving-data serving/ledgerwatch_serving.duckdb --clobber
+          scripts/swap_release_asset.sh serving-data serving/ledgerwatch_serving.duckdb
           gh release edit serving-data --notes "Built by CI from ${GITHUB_SHA::7}. The console's read-only database, rebuilt and tested on every change to main; the Docker image downloads it."
+
+  release-swap:
+    name: Release asset swap
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ci-swap-test-${{ github.run_id }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Swap an asset twice on a draft release and check exactly the new one remains
+        run: |
+          gh release create "$TAG" --draft --title "CI swap test" --notes "Temporary; deleted by the same job."
+          echo first > /tmp/asset.txt && scripts/swap_release_asset.sh "$TAG" /tmp/asset.txt
+          echo second > /tmp/asset.txt && scripts/swap_release_asset.sh "$TAG" /tmp/asset.txt
+          names=$(gh release view "$TAG" --json assets --jq '[.assets[].name] | join(",")')
+          test "$names" = "asset.txt" || { echo "unexpected assets: $names"; exit 1; }
+          gh release download "$TAG" -p asset.txt -O /tmp/got.txt
+          test "$(cat /tmp/got.txt)" = "second"
+          echo "swap works: one asset, newest content"
+      - name: Delete the draft release
+        if: always()
+        run: gh release delete "$TAG" --yes --cleanup-tag || true
