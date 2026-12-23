@@ -66,7 +66,7 @@ runbook: [docs/console.md](docs/console.md).
 - **Security:** dependency audits and CodeQL on every change and weekly, Dependabot updates, and a
   [security policy](SECURITY.md). Decisions and their trade-offs are recorded in [docs/adr](docs/adr/README.md).
 
-## What it found
+## Findings in detail
 
 **The ledger reconciles, and the differences have one cause.** Rebuilding every account's closing balance from
 its postings, day by day, matches the bank's recorded balance on 217,691 account-days to the crown. The remaining
@@ -137,6 +137,10 @@ flowchart TB
   credits a month. The tasks stay suspended and run on demand from CI.
 
 ## Governance in the warehouse
+
+The Snowflake account is a trial; the [last full Snowflake run](https://github.com/AshokReddy010/ledgerwatch/actions/runs/51379991316)
+(23 December 2026) deployed, loaded, built and checked every policy as each role. After the trial the same dbt
+project keeps building and testing on DuckDB in CI.
 
 Access is enforced by Snowflake policies, not by what a dashboard happens to show:
 [`00_bootstrap.sql`](snowflake/00_bootstrap.sql) sets up the roles and

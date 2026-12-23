@@ -160,10 +160,26 @@ serving database. Render deploys only after all checks pass on the commit (`auto
 [`render.yaml`](../render.yaml)). Each start runs `alembic upgrade head`.
 
 **Roll back.** Redeploy the previous deploy in Render. Migrations are additive, so the older code runs on the
-newer schema. To roll the data back as well, upload the previous build's `serving-db` artifact to the
-`serving-data` release and redeploy.
+newer schema. To roll the data back as well, download the previous build's `serving-db` artifact and publish it with
+`scripts/swap_release_asset.sh serving-data ledgerwatch_serving.duckdb`, which swaps the asset without a moment
+where the download URL is missing, then redeploy.
+
+**A deploy that does not start.** Render deploys only when every check on the commit is green. If an unrelated
+check is red (a dependency-update job, say), fix or close it, or use Render's *Manual Deploy → Deploy latest
+commit* once CI itself is green.
 
 **Rotate the session key.** Generate a new `SECRET_KEY` value in Render and redeploy. Everyone is signed out.
+
+**The case database.** PostgreSQL on Neon's free plan, reached through `DATABASE_URL` (set in Render, never in
+the repository). Neon suspends an idle database and wakes it on the first query, so the first case action after a quiet spell
+is a little slower. Back it up with `pg_dump "$DATABASE_URL" -Fc -f cases.dump` and restore with
+`pg_restore -d "$DATABASE_URL" --clean cases.dump`.
+Alerts, accounts and loans are not in this database: they come from the serving database and are rebuilt by CI.
+
+**Snowflake.** The Snowflake account is a time-limited trial. When it ends, set the repository variable
+`SNOWFLAKE_ENABLED` to `false` (Settings → Secrets and variables → Actions → Variables): the Snowflake workflow is
+then skipped instead of failing, and everything else, including the console, keeps running on the DuckDB build
+of the same dbt project. The last green Snowflake run stays linked from the README as evidence.
 
 **Free-plan limits.** The service sleeps after 15 minutes without traffic, so the first request takes about a
 minute. One worker. The rate limiter counts per instance. Without `DATABASE_URL` the console still runs, but case
