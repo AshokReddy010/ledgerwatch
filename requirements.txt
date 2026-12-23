@@ -3,6 +3,6 @@ dbt-duckdb==1.12.0
 dbt-snowflake==1.12.6
 duckdb>=1.4,<2
 snowflake-connector-python>=4.0,<6
-pandas>=2.2,<3
+pandas>=3.1.2,<4
 numpy>=1.26,<3
 scikit-learn==1.9.1  # pinned: docs/credit_model.md is generated with it
