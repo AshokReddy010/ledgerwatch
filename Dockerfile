@@ -13,7 +13,7 @@ RUN npm ci --no-audit --no-fund
 COPY web/ ./
 RUN npm run build
 
-FROM python:3.12-slim AS data-build
+FROM python:3.15-slim AS data-build
 WORKDIR /src
 ENV PIP_NO_CACHE_DIR=1 DBT_SEND_ANONYMOUS_USAGE_STATS=False PYTHONDONTWRITEBYTECODE=1
 RUN apt-get update && apt-get install -y --no-install-recommends git && rm -rf /var/lib/apt/lists/*
@@ -26,16 +26,16 @@ RUN dbt deps --profiles-dir . \
  && python scripts/build_serving.py \
  && mkdir -p /out && mv serving/ledgerwatch_serving.duckdb /out/
 
-FROM python:3.12-slim AS data-local
+FROM python:3.15-slim AS data-local
 COPY serving/ledgerwatch_serving.duckdb /out/ledgerwatch_serving.duckdb
 
-FROM python:3.12-slim AS data-release
+FROM python:3.15-slim AS data-release
 ARG SERVING_DB_URL=https://github.com/AshokReddy010/ledgerwatch/releases/download/serving-data/ledgerwatch_serving.duckdb
 ADD ${SERVING_DB_URL} /out/ledgerwatch_serving.duckdb
 
 FROM data-${DATA} AS data
 
-FROM python:3.12-slim AS runtime
+FROM python:3.15-slim AS runtime
 WORKDIR /srv
 ENV PIP_NO_CACHE_DIR=1 PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 \
     LEDGERWATCH_ENV=production SECURE_COOKIES=true \
