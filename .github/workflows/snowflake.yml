@@ -63,7 +63,7 @@ jobs:
       - name: Snowflake and DuckDB agree
         run: ./scripts/oidc_token.sh >/dev/null; python scripts/parity_check.py
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: dbt-snowflake-artifacts

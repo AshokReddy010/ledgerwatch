@@ -74,12 +74,12 @@ jobs:
         run: |
           python scripts/export_openapi.py
           git diff --exit-code web/openapi.json || (echo "::error::web/openapi.json is stale: run scripts/export_openapi.py" && exit 1)
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: serving-db
           path: serving/ledgerwatch_serving.duckdb
           retention-days: 7
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: dbt-artifacts
@@ -124,7 +124,7 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - name: Browser tests (roles, case workflow, accessibility, phone layouts)
         run: npm run e2e
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: failure()
         with:
           name: playwright-report
