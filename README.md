@@ -13,6 +13,19 @@ turned out. It is the PKDD'99 "Berka" dataset, used here in its original files
 ([description](docs/berka_data_description.pdf)) rather than a cleaned copy, because the original's rounding is
 exactly what a reconciliation has to find.
 
+## What it found
+
+- **The ledger reconciles to the crown on 217,691 account-days.** No gap anywhere exceeds 2.80 CZK, and 44,310 of the
+  46,522 days the gap moved were interest days: the bank rounded each interest posting to 0.1 CZK but kept the
+  balance unrounded.
+- **Monitoring at a volume analysts can work.** Four scenarios raise 319 alerts, with thresholds tuned on a grid
+  rather than guessed: raising the pass-through minimum from 30,000 to 50,000 CZK cut that scenario from 5,040
+  alerts to 156. Cash deposits in this bank stop at 49,999 CZK, so the structuring rule looks just under that line.
+- **The credit scorecard ranks well and treats groups alike.** AUC 0.88 in repeated cross-validation and 0.93 on
+  1997–98 loans it never saw; gender and age are not inputs, and adverse impact ratios are 0.97 and 0.92.
+- **Each role sees only what it may.** Masking and row-level security live in Snowflake and are checked as each
+  role on every run; the console enforces the same rules and records every unmasked view.
+
 ## The console
 
 **▶ [Live console](https://ledgerwatch-6ru8.onrender.com)** · [API docs](https://ledgerwatch-6ru8.onrender.com/api/docs) ·
@@ -20,6 +33,8 @@ exactly what a reconciliation has to find.
 
 > Free hosting: after 15 minutes without visitors the first page takes about a minute to wake. Sign in as any of
 > the four people; each sees a different slice of the bank.
+
+![A 35-second walkthrough: sign in as the analyst, claim and escalate a structuring alert, the reconciliation desk, one account reconciled day by day, and a defaulted loan's score explained input by input](docs/images/console-walkthrough.gif)
 
 The console is where the bank's people work: an alert queue with case management, an account view with the
 ledger reconciled day by day, a reconciliation desk, and a credit desk that explains every score input by input
