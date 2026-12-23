@@ -18,3 +18,8 @@ web/test-results/
 web/playwright-report/
 ops.db
 ops.db-*
+
+# test coverage data
+.coverage
+.coverage.*
+htmlcov/

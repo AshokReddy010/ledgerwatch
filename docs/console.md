@@ -126,6 +126,25 @@ capped.
 | Browser | 27 tests on the production build against the real API: each role, the four-eyes case end to end across three people, two analysts racing for one alert, accessibility (axe, WCAG 2 AA) on every page in light and dark, phone layouts | `web/e2e` |
 | Image | the Docker image builds, migrates, starts as a non-root user, and answers | CI `image` job |
 | Contract | the committed OpenAPI schema and the generated TypeScript types match the API | CI |
+| Coverage | 96% of the API's code is exercised by its tests; CI fails below 90% | CI `data` job |
+| Security | `pip-audit` and `npm audit` on every change and weekly, CodeQL for Python and TypeScript | [`security.yml`](../.github/workflows/security.yml) |
+
+## Performance
+
+[`scripts/load_test.py`](../scripts/load_test.py) signs in as an analyst and sends a fixed, seeded mix of the read
+endpoints an analyst uses (overview, alert queue, an account and its ledger, the loan book, one loan) from
+concurrent clients, and reports latency percentiles per endpoint. Measured on 22 December 2026 against one
+Uvicorn worker with cases in PostgreSQL 16, on a 2-vCPU machine that also ran the load generator:
+
+| Load | Requests | Throughput | p50 | p95 | p99 | Errors |
+|:--|--:|--:|--:|--:|--:|--:|
+| 1 client (service time) | 400 | 72 requests/s | 11.8 ms | 24.1 ms | 26.3 ms | 0 |
+| 20 concurrent clients | 2,000 | 103 requests/s | 190.1 ms | 285.4 ms | 324.3 ms | 0 |
+
+A single request takes about 12 ms; under 20 concurrent clients the extra latency is queueing for one worker,
+not slower queries. The free Render instance runs one worker on a fraction of a CPU, so it serves a handful of
+people comfortably; more traffic needs more workers (`WEB_CONCURRENCY`) on a larger instance, which the
+read-only DuckDB file allows without any change.
 
 ## Runbook
 
