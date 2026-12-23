@@ -44,8 +44,12 @@ runbook: [docs/console.md](docs/console.md).
   checks, a CSP and HttpOnly SameSite cookies, rate limiting.
 - **Frontend:** React and TypeScript with a client generated from the API's OpenAPI schema, hand-drawn SVG charts,
   light and dark themes, keyboard and screen-reader accessible (axe checks every page), works on a phone.
-- **Tested end to end:** 38 API tests on SQLite and PostgreSQL, unit tests, and 27 browser tests against the real
-  API. CI then builds and runs the Docker image, and the live app deploys only when everything passes.
+- **Tested end to end:** 38 API tests on SQLite and PostgreSQL (96% of the API's code covered), unit tests, and 27
+  browser tests against the real API. CI then builds and runs the Docker image, and the live app deploys only when
+  everything passes. A [load test](docs/console.md#performance) measures 12 ms per request and 103 requests/s on
+  one worker.
+- **Security:** dependency audits and CodeQL on every change and weekly, Dependabot updates, and a
+  [security policy](SECURITY.md). Decisions and their trade-offs are recorded in [docs/adr](docs/adr/README.md).
 
 ## What it found
 
@@ -179,4 +183,4 @@ On Snowflake, run once as `ACCOUNTADMIN`: `snowflake/00_bootstrap.sql`, then the
 | `tests/` | singular tests: published loan counts, ledger drift limit, no look-ahead in credit features, alert volumes |
 | `app/` | the console's API: roles and masking, case workflow, migrations, tests |
 | `web/` | the console's web app, its unit and browser tests |
-| `docs/` | data description, credit model validation, the console's design and runbook |
+| `docs/` | data description, credit model validation, the console's design, performance and runbook, decision records |
