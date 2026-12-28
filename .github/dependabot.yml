@@ -6,6 +6,8 @@ updates:
     directory: /
     schedule: { interval: weekly, day: monday }
     open-pull-requests-limit: 5
+    # Raise a range only when a new release falls outside it; minimums are not bumped for their own sake.
+    versioning-strategy: increase-if-necessary
     groups:
       python: { patterns: ["*"], update-types: [minor, patch] }
   - package-ecosystem: npm
@@ -14,6 +16,10 @@ updates:
     open-pull-requests-limit: 5
     groups:
       web: { patterns: ["*"], update-types: [minor, patch] }
+    ignore:
+      # TypeScript 7 failed the web build and image (December 2026); it needs code changes first.
+      - dependency-name: typescript
+        versions: [">=7"]
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: monthly }
