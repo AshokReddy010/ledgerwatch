@@ -133,7 +133,9 @@ jobs:
         env:
           LEDGERWATCH_DUCKDB: prod-state/ledgerwatch.duckdb
         run: |
-          dbt ls --profiles-dir . -q -s state:modified+ --state prod-state --resource-type model --resource-type test > selected.txt
+          # upload-artifact keeps paths relative to the repo root, so the manifest sits under target/
+          state_dir=$(dirname "$(find prod-state -name manifest.json | head -1)")
+          dbt ls --profiles-dir . -q -s state:modified+ --state "$state_dir" --resource-type model --resource-type test > selected.txt
           total=$(dbt ls --profiles-dir . -q --resource-type model --resource-type test | grep -c . || true)
           picked=$(grep -c . selected.txt || true)
           {
@@ -143,7 +145,7 @@ jobs:
             echo
             sed 's/^/- /' selected.txt | head -60
           } >> "$GITHUB_STEP_SUMMARY"
-          if [ "$picked" -gt 0 ]; then dbt build --profiles-dir . -s state:modified+ --state prod-state; fi
+          if [ "$picked" -gt 0 ]; then dbt build --profiles-dir . -s state:modified+ --state "$state_dir"; fi
 
   web:
     name: Web app and browser tests
