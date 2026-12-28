@@ -65,8 +65,8 @@ runbook: [docs/console.md](docs/console.md).
   one worker.
 - **Slim CI for dbt:** on every pull request a separate job builds only the models the change touches and
   everything downstream of them (`state:modified+`), on a copy of main's warehouse and against main's manifest.
-  Changing one reconciliation mart rebuilds 1 model and its 3 tests in about 5 seconds instead of the whole
-  project; the full build still runs alongside it.
+  Changing one reconciliation mart builds 4 of 88 nodes (the model and its 3 tests) in under a second on GitHub,
+  instead of the whole project; the full build still runs alongside it.
 - **Security:** dependency audits and CodeQL on every change and weekly, Dependabot updates, and a
   [security policy](SECURITY.md). Decisions and their trade-offs are recorded in [docs/adr](docs/adr/README.md).
 
