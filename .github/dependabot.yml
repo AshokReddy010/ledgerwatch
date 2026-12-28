@@ -17,9 +17,9 @@ updates:
     groups:
       web: { patterns: ["*"], update-types: [minor, patch] }
     ignore:
-      # TypeScript 7 failed the web build and image (December 2026); it needs code changes first.
+      # TypeScript 6 and 7 fail the web build and image (December 2026); they need code changes first.
       - dependency-name: typescript
-        versions: [">=7"]
+        versions: [">=6"]
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: monthly }
