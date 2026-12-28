@@ -63,6 +63,10 @@ runbook: [docs/console.md](docs/console.md).
   browser tests against the real API. CI then builds and runs the Docker image, and the live app deploys only when
   everything passes. A [load test](docs/console.md#performance) measures 12 ms per request and 103 requests/s on
   one worker.
+- **Slim CI for dbt:** on every pull request a separate job builds only the models the change touches and
+  everything downstream of them (`state:modified+`), on a copy of main's warehouse and against main's manifest.
+  Changing one reconciliation mart rebuilds 1 model and its 3 tests in about 5 seconds instead of the whole
+  project; the full build still runs alongside it.
 - **Security:** dependency audits and CodeQL on every change and weekly, Dependabot updates, and a
   [security policy](SECURITY.md). Decisions and their trade-offs are recorded in [docs/adr](docs/adr/README.md).
 

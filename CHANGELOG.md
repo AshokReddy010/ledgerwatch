@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.0 (28 December 2026)
+
+- Slim CI: pull requests build only the dbt models they change and their dependants (`state:modified+`), against
+  main's manifest and a copy of main's warehouse, which every main build now keeps for 30 days.
+- Dependabot raises version ranges only when a release falls outside them, and holds TypeScript 7 until the web app
+  is migrated.
+- FastAPI 0.168.4 and Vite 8.4.6.
+
 ## 1.0.0 (23 December 2026)
 
 First complete release.
