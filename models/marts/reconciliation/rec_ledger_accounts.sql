@@ -1,3 +1,4 @@
+-- Slim CI check: a comment-only change, to show which nodes Slim CI selects.
 -- One row per account: where its ledger stands at the end of the data and how the drift built up.
 with daily as (
     select * from {{ ref('rec_ledger_daily') }}
